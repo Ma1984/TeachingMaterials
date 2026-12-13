@@ -30,11 +30,11 @@ public sealed class SearchFilter
 
     public HashSet<EntryStatus> Statuses { get; set; } = [];
 
-    /// <summary>Only files in this folder (relative, '/' separators) or below it.</summary>
+    /// <summary>Only files in this folder (relative, '/' separators) or below it; "" means files directly in the root.</summary>
     public string? Folder { get; set; }
 
     public bool IsEmpty => string.IsNullOrWhiteSpace(Text) && Levels.Count == 0 && !UnknownLevel && Types.Count == 0 && Topics.Count == 0
-                           && Languages.Count == 0 && Kinds.Count == 0 && Tags.Count == 0 && Statuses.Count == 0 && string.IsNullOrEmpty(Folder);
+                           && Languages.Count == 0 && Kinds.Count == 0 && Tags.Count == 0 && Statuses.Count == 0 && Folder is null;
 
     public SearchFilter Clone()
     {

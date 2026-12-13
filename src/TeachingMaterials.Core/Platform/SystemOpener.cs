@@ -31,4 +31,38 @@ public static class SystemOpener
         catch (Win32Exception ex) { return ex.Message; }
         catch (InvalidOperationException ex) { return ex.Message; }
     }
+
+    /// <summary>Shows the file in the file manager (selected on Windows; the folder elsewhere). Returns an error message or null.</summary>
+    public static string? ShowInFolder(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                var info = new ProcessStartInfo("explorer.exe") { UseShellExecute = false };
+                info.ArgumentList.Add($"/select,{path}");
+                using var process = Process.Start(info);
+                return null;
+            }
+
+            var folder = File.Exists(path) ? Path.GetDirectoryName(path)! : path;
+            using var opened = Process.Start(StartInfo(folder));
+            return null;
+        }
+        catch (Win32Exception ex) { return ex.Message; }
+        catch (InvalidOperationException ex) { return ex.Message; }
+    }
+
+    /// <summary>Opens a web address in the default browser.</summary>
+    public static string? OpenUrl(Uri url)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        if (url.Scheme != Uri.UriSchemeHttps && url.Scheme != Uri.UriSchemeHttp)
+        {
+            return "Unsupported address";
+        }
+
+        return Open(url.AbsoluteUri);
+    }
 }

@@ -117,3 +117,19 @@ public sealed class SearchTests
         Assert.Equal(Topics.All.Count, Topics.All.Select(t => t.Id).Distinct().Count());
     }
 }
+
+public sealed class QueryParserTests
+{
+    [Fact]
+    public void Parses_terms_phrases_exclusions_and_filters()
+    {
+        var q = ParsedQuery.Parse("Games \"past simple\" -key level:a2-b1 type:hra folder:\"My stuff/B1\" ext:pdf");
+        Assert.Equal(["game"], q.Terms);
+        Assert.Equal(["past simple"], q.Phrases);
+        Assert.Equal(["key"], q.Excluded);
+        Assert.Equal([CefrLevel.A2, CefrLevel.B1], q.Inline.Levels.Order());
+        Assert.Contains(MaterialType.Game, q.Inline.Types);
+        Assert.Equal("My stuff/B1", q.Inline.Folder);
+        Assert.Contains(".pdf", q.Extensions);
+    }
+}

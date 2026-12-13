@@ -1,0 +1,14 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="TeachingMaterials.App.App"
+             RequestedThemeVariant="Default">
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <!-- Filled in code from the theme setting: plain dark or muted grey (see ThemePalettes). -->
+        <ColorPaletteResources x:Key="Dark" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://TeachingMaterials/Styles.axaml" />
+  </Application.Styles>
+</Application>

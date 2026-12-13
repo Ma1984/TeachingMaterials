@@ -184,19 +184,26 @@ public sealed class ParsedQuery
         return name;
     }
 
-    /// <summary>Splits at spaces, keeping "quoted phrases" (and -"excluded phrases" as plain tokens) together.</summary>
+    /// <summary>Splits at spaces, keeping "quoted phrases" and key:"quoted values" together.</summary>
     private static IEnumerable<(string Token, bool Quoted)> Split(string text)
     {
         var current = new StringBuilder();
         var quoted = false;
+        var filterValue = false;
         foreach (var c in text)
         {
             if (c == '"')
             {
                 if (quoted)
                 {
-                    yield return (current.ToString(), true);
+                    yield return (current.ToString(), !filterValue);
                     current.Clear();
+                    filterValue = false;
+                }
+                else if (current.Length > 0 && current[^1] == ':')
+                {
+                    // folder:"My materials" – the quotes belong to the filter's value.
+                    filterValue = true;
                 }
                 else if (current.Length > 0)
                 {
@@ -222,7 +229,7 @@ public sealed class ParsedQuery
 
         if (current.Length > 0)
         {
-            yield return (current.ToString(), quoted);
+            yield return (current.ToString(), quoted && !filterValue);
         }
     }
 }

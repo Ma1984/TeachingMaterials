@@ -75,6 +75,14 @@ public sealed class CatalogStore
         return null;
     }
 
+    /// <summary>A deep copy, so a check can work on it while the original stays visible and searchable.</summary>
+    public static MaterialCatalog Clone(MaterialCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(catalog, JsonOptions);
+        return JsonSerializer.Deserialize<MaterialCatalog>(bytes, JsonOptions)!;
+    }
+
     /// <summary>Saves atomically: writes a temporary file, keeps the previous catalog as .bak, then replaces it.</summary>
     public void Save(MaterialCatalog catalog)
     {

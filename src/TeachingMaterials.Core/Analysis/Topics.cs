@@ -70,7 +70,7 @@ public static class Topics
         house|Vocabulary|House & home|Dům a domov|W|house|home|kitchen|bedroom|bathroom|living room|garden|furniture|sofa|table|chair|bed|wardrobe|fridge|cooker|flat|apartment|rooms?
         school|Vocabulary|School & education|Škola a vzdělávání|W|school|education|education system|teachers?|pupils?|students?|classroom|lessons?|subjects?|timetable|homework|exams?|university|college|grades?|marks|maths|history|geography|science|uniform|headteacher|curriculum
         jobs|Vocabulary|Jobs & work|Povolání a práce|W|jobs?|work|occupations?|professions?|doctor|nurse|teacher|police ?officer|firefighter|engineer|farmer|waiter|shop assistant|office|salary|interview|career|employer|employee|cv|resume
-        free-time|Vocabulary|Hobbies & free time|Koníčky a volný čas|W|hobbies|hobby|free time|leisure|reading|playing|swimming|dancing|painting|cinema|films?|movies?|music|computer games|video games|collecting|camping
+        free-time|Vocabulary|Hobbies & free time|Koníčky a volný čas|W|hobbies|hobby|free time|leisure|playing|swimming|dancing|painting|cinema|films?|movies?|music|computer games|video games|collecting|camping
         sport|Vocabulary|Sport|Sport|W|sports?|football|tennis|basketball|volleyball|hockey|skiing|running|athletics|olympic|team|match|player|coach|stadium|referee|goal
         weather|Vocabulary|Weather & seasons|Počasí a roční období|W|weather|sunny|rainy|raining|cloudy|windy|snowy|snowing|foggy|storm|temperature|forecast|seasons?|spring|summer|autumn|winter|cold|hot|warm
         travel|Vocabulary|Travel & holidays|Cestování a prázdniny|W|travel|travelling|holidays?|vacation|trip|journey|airport|plane|flight|train|station|tickets?|hotel|passport|luggage|suitcase|tourists?|sightseeing|beach|abroad

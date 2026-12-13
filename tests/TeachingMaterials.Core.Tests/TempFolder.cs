@@ -4,7 +4,7 @@ using System.Text;
 namespace TeachingMaterials.Core.Tests;
 
 /// <summary>A temporary folder with helpers that write small but real documents.</summary>
-internal sealed class TempFolder : IDisposable
+public sealed class TempFolder : IDisposable
 {
     public TempFolder()
     {

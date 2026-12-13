@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>Výukové materiály</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Vybrat složku…</value></data>
+  <data name="ChooseFolderTip" xml:space="preserve"><value>Složka s materiály (Ctrl+O). Zůstane vybraná, dokud nezvolíte jinou.</value></data>
+  <data name="CheckTip" xml:space="preserve"><value>Zkontrolovat složku: nové, změněné, přesunuté a chybějící soubory (F5)</value></data>
+  <data name="SearchWatermark" xml:space="preserve"><value>Hledat… např. education system level:b1 type:hra</value></data>
+  <data name="SearchHelp" xml:space="preserve"><value>Musí se najít všechna slova (název, složka, témata, štítky, text). "přesná fráze", -vyloučit, level:a2-b1, type:hra, topic:jidlo, tag:…, lang:en, ext:pdf, folder:"…". Velikost písmen a diakritika se ignorují.</value></data>
+  <data name="SortTip" xml:space="preserve"><value>Řazení výsledků</value></data>
+  <data name="SortRelevance" xml:space="preserve"><value>Nejlepší shoda</value></data>
+  <data name="SortName" xml:space="preserve"><value>Název</value></data>
+  <data name="SortLevel" xml:space="preserve"><value>Úroveň</value></data>
+  <data name="SortModified" xml:space="preserve"><value>Nejnovější</value></data>
+  <data name="SortFolder" xml:space="preserve"><value>Složka</value></data>
+  <data name="SavedSearches" xml:space="preserve"><value>Uložená hledání</value></data>
+  <data name="SavedSearchesEmpty" xml:space="preserve"><value>Zatím žádná uložená hledání.</value></data>
+  <data name="SaveSearchHint" xml:space="preserve"><value>Uloží text hledání a zaškrtnuté filtry.</value></data>
+  <data name="SaveSearchName" xml:space="preserve"><value>Název, např. B1 hry</value></data>
+  <data name="Save" xml:space="preserve"><value>Uložit</value></data>
+  <data name="Delete" xml:space="preserve"><value>Smazat</value></data>
+  <data name="Settings" xml:space="preserve"><value>Nastavení</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Najděte své výukové materiály podle úrovně, typu a tématu</value></data>
+  <data name="WelcomeText" xml:space="preserve"><value>Vyberte složku s materiály (včetně podsložek). Každý dokument se offline přečte a zanalyzuje: jazyk, úroveň CEFR (A1–C2), typ (test, hra, gramatika, čtení…) a témata. Katalog se uloží a při každém spuštění se porovná se složkou.</value></data>
+  <data name="WelcomeDrive" xml:space="preserve"><value>Google Disk: ve Windows vyberte disk aplikace Google Drive (např. G:\Můj disk\…). Na Chromebooku nejdřív složku sdílejte s Linuxem (Soubory → pravé tlačítko → Sdílet s Linuxem); pak je v /mnt/chromeos/GoogleDrive/MyDrive nebo /mnt/chromeos/MyFiles.</value></data>
+  <data name="Filters" xml:space="preserve"><value>Filtry</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Zrušit</value></data>
+  <data name="FilterLevel" xml:space="preserve"><value>Úroveň</value></data>
+  <data name="FilterType" xml:space="preserve"><value>Typ</value></data>
+  <data name="FilterGrammar" xml:space="preserve"><value>Gramatika</value></data>
+  <data name="FilterTopic" xml:space="preserve"><value>Témata</value></data>
+  <data name="FilterLanguage" xml:space="preserve"><value>Jazyk</value></data>
+  <data name="FilterFormat" xml:space="preserve"><value>Formát</value></data>
+  <data name="FilterFolder" xml:space="preserve"><value>Složka</value></data>
+  <data name="FilterTags" xml:space="preserve"><value>Moje štítky</value></data>
+  <data name="FilterStatus" xml:space="preserve"><value>Stav</value></data>
+  <data name="FilterListWatermark" xml:space="preserve"><value>Filtrovat seznam…</value></data>
+  <data name="FolderRootFiles" xml:space="preserve"><value>(soubory v hlavní složce)</value></data>
+  <data name="LevelUnknown" xml:space="preserve"><value>?</value></data>
+  <data name="LanguageUnknown" xml:space="preserve"><value>Neznámý</value></data>
+  <data name="StatusOk" xml:space="preserve"><value>Dostupné</value></data>
+  <data name="StatusMissing" xml:space="preserve"><value>chybí</value></data>
+  <data name="StatusError" xml:space="preserve"><value>nelze přečíst</value></data>
+  <data name="ResultSummary" xml:space="preserve"><value>{0} z {1} dokumentů</value></data>
+  <data name="RemoveMissing" xml:space="preserve"><value>Odebrat chybějící</value></data>
+  <data name="RemoveMissingTip" xml:space="preserve"><value>Odebere z katalogu soubory, které už ve složce nejsou (i s vašimi úpravami).</value></data>
+  <data name="Open" xml:space="preserve"><value>Otevřít</value></data>
+  <data name="OpenTip" xml:space="preserve"><value>Otevřít ve výchozí aplikaci (Enter, dvojklik). Soubory Google se otevřou v prohlížeči.</value></data>
+  <data name="ShowInFolder" xml:space="preserve"><value>Ukázat ve složce</value></data>
+  <data name="OnlyThisFolder" xml:space="preserve"><value>Jen tato složka</value></data>
+  <data name="MissingInfo" xml:space="preserve"><value>Při poslední kontrole soubor nebyl nalezen.</value></data>
+  <data name="DetailLevel" xml:space="preserve"><value>Úroveň</value></data>
+  <data name="DetailType" xml:space="preserve"><value>Typ</value></data>
+  <data name="DetailTopics" xml:space="preserve"><value>Témata</value></data>
+  <data name="DetailLanguage" xml:space="preserve"><value>Jazyk</value></data>
+  <data name="DetailKeywords" xml:space="preserve"><value>Klíčová slova</value></data>
+  <data name="DetailFile" xml:space="preserve"><value>Soubor</value></data>
+  <data name="DetailFolder" xml:space="preserve"><value>Složka</value></data>
+  <data name="DetailProfile" xml:space="preserve"><value>Slovní zásoba podle úrovní</value></data>
+  <data name="DetailContent" xml:space="preserve"><value>Obsah</value></data>
+  <data name="DetailWhy" xml:space="preserve"><value>Proč tato úroveň a typ</value></data>
+  <data name="ProfileOffList" xml:space="preserve"><value>mimo seznam</value></data>
+  <data name="LevelSourceManual" xml:space="preserve"><value>nastaveno ručně</value></data>
+  <data name="LevelSourcePath" xml:space="preserve"><value>podle názvu souboru nebo složky</value></data>
+  <data name="LevelSourceText" xml:space="preserve"><value>uvedeno v dokumentu</value></data>
+  <data name="LevelSourceVocabulary" xml:space="preserve"><value>odhad podle slovní zásoby (jistota {0})</value></data>
+  <data name="LevelSourceNone" xml:space="preserve"><value>neznámá — nastavte níže</value></data>
+  <data name="StatsPages" xml:space="preserve"><value>{0} stran</value></data>
+  <data name="StatsWords" xml:space="preserve"><value>{0} slov</value></data>
+  <data name="NoTextGoogle" xml:space="preserve"><value>Nativní soubor Google: na tomto počítači je znám jen název a složka. Tlačítko Otevřít ho otevře v prohlížeči.</value></data>
+  <data name="NoTextMedia" xml:space="preserve"><value>Obrázek, zvuk nebo video: zařazeno podle názvu a složky.</value></data>
+  <data name="NoTextPdf" xml:space="preserve"><value>PDF neobsahuje text (asi sken): zařazeno podle názvu a složky.</value></data>
+  <data name="NoTextEmpty" xml:space="preserve"><value>Žádný text nenalezen.</value></data>
+  <data name="NoTextError" xml:space="preserve"><value>Soubor nelze přečíst: {0}</value></data>
+  <data name="EditHeader" xml:space="preserve"><value>Moje zařazení</value></data>
+  <data name="EditHint" xml:space="preserve"><value>Vaše změny mají přednost před automatickou analýzou a zůstanou, i když se soubor změní nebo přesune.</value></data>
+  <data name="EditLevel" xml:space="preserve"><value>Úroveň</value></data>
+  <data name="EditLevelMaxTip" xml:space="preserve"><value>Horní hranice rozsahu, např. A2–B1</value></data>
+  <data name="LevelAutomatic" xml:space="preserve"><value>Automaticky</value></data>
+  <data name="LevelNoRange" xml:space="preserve"><value>—</value></data>
+  <data name="EditTypes" xml:space="preserve"><value>Typ</value></data>
+  <data name="EditResetTypes" xml:space="preserve"><value>Zpět na rozpoznané typy</value></data>
+  <data name="EditTags" xml:space="preserve"><value>Štítky</value></data>
+  <data name="EditTagsWatermark" xml:space="preserve"><value>např. 7.A, oblíbené, Vánoce (oddělené čárkou)</value></data>
+  <data name="EditNote" xml:space="preserve"><value>Poznámka</value></data>
+  <data name="ScanListing" xml:space="preserve"><value>Procházím soubory…</value></data>
+  <data name="ScanAnalyzing" xml:space="preserve"><value>Analyzuji {0} z {1}: {2}</value></data>
+  <data name="ScanRootUnavailable" xml:space="preserve"><value>Složka {0} není dostupná (nepřipojený disk?). Zobrazuji uložený katalog.</value></data>
+  <data name="ScanFailed" xml:space="preserve"><value>Kontrola selhala: {0}</value></data>
+  <data name="ScanNoChanges" xml:space="preserve"><value>Zkontrolováno: {0} dokumentů, beze změn.</value></data>
+  <data name="ScanDone" xml:space="preserve"><value>Zkontrolováno: {0} dokumentů — {1}. Katalog uložen.</value></data>
+  <data name="ScanAdded" xml:space="preserve"><value>nové: {0}</value></data>
+  <data name="ScanChanged" xml:space="preserve"><value>změněné: {0}</value></data>
+  <data name="ScanMoved" xml:space="preserve"><value>přesunuté: {0}</value></data>
+  <data name="ScanMissing" xml:space="preserve"><value>chybějící: {0}</value></data>
+  <data name="ScanRestored" xml:space="preserve"><value>znovu dostupné: {0}</value></data>
+  <data name="ScanReanalyzed" xml:space="preserve"><value>znovu analyzované: {0}</value></data>
+  <data name="ScanErrors" xml:space="preserve"><value>nečitelné: {0}</value></data>
+  <data name="LastChecked" xml:space="preserve"><value>Naposledy zkontrolováno {0}</value></data>
+  <data name="OpenFailed" xml:space="preserve"><value>Nelze otevřít: {0}</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Nelze uložit: {0}</value></data>
+  <data name="RemovedMissing" xml:space="preserve"><value>Z katalogu odebráno chybějících souborů: {0}.</value></data>
+  <data name="Reanalyzed" xml:space="preserve"><value>Znovu analyzováno dokumentů: {0}.</value></data>
+  <data name="SettingsLanguage" xml:space="preserve"><value>Jazyk</value></data>
+  <data name="SettingsTheme" xml:space="preserve"><value>Vzhled</value></data>
+  <data name="LanguageSystem" xml:space="preserve"><value>Podle systému</value></data>
+  <data name="LanguageEnglish" xml:space="preserve"><value>English</value></data>
+  <data name="LanguageCzech" xml:space="preserve"><value>Čeština</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>Podle systému</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Světlý</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Tmavý</value></data>
+  <data name="ThemeGrey" xml:space="preserve"><value>Šedý (jako Lightroom)</value></data>
+  <data name="SettingsIncludeMedia" xml:space="preserve"><value>Katalogizovat i obrázky, zvuk a video</value></data>
+  <data name="SettingsIncludeMediaHint" xml:space="preserve"><value>Zařadí se jen podle názvu a složky. Projeví se při příští kontrole (F5).</value></data>
+  <data name="SettingsCatalog" xml:space="preserve"><value>Soubor katalogu</value></data>
+  <data name="SettingsReanalyze" xml:space="preserve"><value>Znovu analyzovat vše</value></data>
+  <data name="SettingsReanalyzeTip" xml:space="preserve"><value>Znovu spustí analýzu nad uloženými texty (soubory se znovu nečtou). Vaše úpravy zůstanou.</value></data>
+  <data name="SettingsAbout" xml:space="preserve"><value>O aplikaci</value></data>
+  <data name="SettingsAboutText" xml:space="preserve"><value>Výukové materiály — offline katalog výukových materiálů. Nic se nikam neodesílá: dokumenty se čtou a analyzují na tomto počítači.</value></data>
+  <data name="SettingsAttribution" xml:space="preserve"><value>Úrovně slov: CEFR-J Wordlist Version 1.5, Yukio Tono, Tokyo University of Foreign Studies; Octanove Vocabulary Profile C1/C2 1.0 (CC BY-SA 4.0). Čtení PDF: PdfPig (Apache 2.0).</value></data>
+</root>

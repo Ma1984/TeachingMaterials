@@ -26,6 +26,9 @@ public sealed record SearchResult
     public IReadOnlyList<FacetValue<string>> Tags { get; init; } = [];
 
     public IReadOnlyList<FacetValue<EntryStatus>> Statuses { get; init; } = [];
+
+    /// <summary>Top-level folders ("" for files directly in the root).</summary>
+    public IReadOnlyList<FacetValue<string>> Folders { get; init; } = [];
 }
 
 /// <summary>
@@ -72,6 +75,7 @@ public sealed class SearchEngine
             Kinds = Count<FileKind>(scored, combined, Dimension.Kind, e => [e.Kind]),
             Tags = Count(scored, combined, Dimension.Tag, e => e.Edits.Tags, StringComparer.OrdinalIgnoreCase),
             Statuses = Count<EntryStatus>(scored, combined, Dimension.Status, e => [e.Status]),
+            Folders = Count<string>(scored, combined, Dimension.Folder, e => [TopFolder(e)], StringComparer.OrdinalIgnoreCase),
         };
     }
 
@@ -84,6 +88,15 @@ public sealed class SearchEngine
         Kind,
         Tag,
         Status,
+        Folder,
+    }
+
+    /// <summary>The first folder of the entry's path, or "" for a file in the root.</summary>
+    public static string TopFolder(CatalogEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        var slash = entry.RelativePath.IndexOf('/', StringComparison.Ordinal);
+        return slash < 0 ? "" : entry.RelativePath[..slash];
     }
 
     private static SearchFilter Combine(SearchFilter panel, SearchFilter inline)
@@ -166,7 +179,7 @@ public sealed class SearchEngine
             return false;
         }
 
-        if (!string.IsNullOrEmpty(f.Folder))
+        if (skip != Dimension.Folder && f.Folder is not null)
         {
             var folder = e.Folder;
             if (!(string.Equals(folder, f.Folder, StringComparison.OrdinalIgnoreCase)
