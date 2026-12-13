@@ -26,7 +26,10 @@ public sealed class AnalysisTests
 
     [Theory]
     [InlineData(Samples.A1, CefrLevel.A1, CefrLevel.A2)]
-    [InlineData(Samples.B2, CefrLevel.B1, CefrLevel.C1)]
+    [InlineData(Samples.A2Story, CefrLevel.A1, CefrLevel.A2)]
+    [InlineData(Samples.B1Article, CefrLevel.B1, CefrLevel.B2)]
+    [InlineData(Samples.B2Article, CefrLevel.B1, CefrLevel.C1)]
+    [InlineData(Samples.B2, CefrLevel.B1, CefrLevel.C2)]
     [InlineData(Samples.C1, CefrLevel.B2, CefrLevel.C2)]
     public void Level_is_estimated_from_vocabulary(string text, CefrLevel min, CefrLevel max)
     {
@@ -54,6 +57,11 @@ public sealed class AnalysisTests
     [InlineData("Exams/PET reading part 1.pdf", CefrLevel.B1, null)]
     [InlineData("Upper intermediate/Unit 3.docx", CefrLevel.B2, null)]
     [InlineData("Začátečníci/barvy.docx", CefrLevel.A1, null)]
+    [InlineData("English/B1plus revision.docx", CefrLevel.B1, null)]
+    [InlineData("Speaking/A2 B1 cards.docx", CefrLevel.A2, CefrLevel.B1)]
+    [InlineData("Angličtina/8. třída/test.docx", CefrLevel.A2, null)]
+    [InlineData("Project 3/Unit 2 test.docx", CefrLevel.A2, null)]
+    [InlineData("Kids/Kid's Box/colours.docx", CefrLevel.A1, null)]
     public void Level_comes_from_the_path(string path, CefrLevel level, CefrLevel? max)
     {
         var analysis = Analyze(path, Samples.C1);
@@ -85,6 +93,30 @@ public sealed class AnalysisTests
     }
 
     [Fact]
+    public void Level_in_the_heading_of_the_text()
+    {
+        var analysis = Analyze("worksheets/unit3.docx", "English A2 – Unit 3\nName: ________\n" + Samples.C1);
+        Assert.Equal(LevelSource.Text, analysis.LevelSource);
+        Assert.Equal(CefrLevel.A2, analysis.Level);
+    }
+
+    [Fact]
+    public void Exercise_labels_are_not_levels()
+    {
+        var analysis = Analyze("worksheets/unit3.docx", "Exercise A1\nMatch the words.\nExercise B2\nFill in the gaps.\n" + Samples.A1);
+        Assert.NotEqual(LevelSource.Text, analysis.LevelSource);
+    }
+
+    [Fact]
+    public void Content_level_is_kept_next_to_the_name_level()
+    {
+        var analysis = Analyze("C1/reading.docx", Samples.A2Story);
+        Assert.Equal(CefrLevel.C1, analysis.Level);
+        Assert.NotNull(analysis.ContentLevel);
+        Assert.True(analysis.ContentLevel <= CefrLevel.A2);
+    }
+
+    [Fact]
     public void Types_from_name_and_text()
     {
         var test = Analyze("Tests/Present perfect test.docx", "Name: ______ Class: ____\n1. Complete the sentences. (5 points)\n2. Choose the correct form. (5 points)\nTotal: __/20");
@@ -106,6 +138,31 @@ public sealed class AnalysisTests
         Assert.Contains("food", food.Topics);
         var notFood = Analyze("unit5.docx", Samples.B2);
         Assert.DoesNotContain("food", notFood.Topics);
+    }
+
+    [Fact]
+    public void One_sentence_does_not_make_a_topic()
+    {
+        var text = Samples.B1Article + "\nYesterday I went to school by bus, then I took a taxi and a tram home.";
+        Assert.DoesNotContain("transport", Analyze("reading/phones.docx", text).Topics);
+    }
+
+    [Fact]
+    public void A_far_folder_does_not_name_a_vocabulary_topic()
+    {
+        var analysis = Analyze("Transport/Year 7/Grammar/past simple.docx", Samples.A2Story);
+        Assert.DoesNotContain("transport", analysis.Topics);
+        Assert.Contains("past-simple", analysis.Topics);
+        Assert.True(analysis.TopicHits.Single(h => h.Id == "past-simple").FromName);
+    }
+
+    [Fact]
+    public void Topics_are_few_and_strongest_first()
+    {
+        var text = string.Join("\n", Enumerable.Repeat("Animals: a dog, a cat, a horse, a cow, a lion, an elephant, a tiger and a monkey live here.", 6)) + "\nWe ate bread, cheese, apples and soup.";
+        var analysis = Analyze("worksheet.docx", text);
+        Assert.Equal("animals", analysis.Topics.FirstOrDefault());
+        Assert.True(analysis.Topics.Count <= 4);
     }
 
     [Fact]

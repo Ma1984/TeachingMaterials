@@ -48,6 +48,9 @@ public sealed class AppSettings
 
     public List<SavedSearch> SavedSearches { get; set; } = [];
 
+    /// <summary>Sections of the detail panel the user closed ("level", "edit", "file", "why").</summary>
+    public List<string> CollapsedSections { get; set; } = ["why"];
+
     /// <summary>Folders used before, newest first, for quick switching.</summary>
     public List<string> RecentRoots { get; set; } = [];
 }

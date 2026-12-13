@@ -43,6 +43,26 @@ public static class Labels
         };
     }
 
+    /// <summary>The usual name of a level: "Intermediate" / "Středně pokročilý".</summary>
+    public static string LevelName(CefrLevel level, bool czech)
+    {
+        return (level, czech) switch
+        {
+            (CefrLevel.A1, false) => "Beginner",
+            (CefrLevel.A1, true) => "Začátečník",
+            (CefrLevel.A2, false) => "Elementary",
+            (CefrLevel.A2, true) => "Mírně pokročilý",
+            (CefrLevel.B1, false) => "Intermediate",
+            (CefrLevel.B1, true) => "Středně pokročilý",
+            (CefrLevel.B2, false) => "Upper-intermediate",
+            (CefrLevel.B2, true) => "Vyšší středně pokročilý",
+            (CefrLevel.C1, false) => "Advanced",
+            (CefrLevel.C1, true) => "Pokročilý",
+            (CefrLevel.C2, false) => "Proficiency",
+            _ => "Velmi pokročilý",
+        };
+    }
+
     public static string Of(FileKind kind, bool czech)
     {
         return (kind, czech) switch

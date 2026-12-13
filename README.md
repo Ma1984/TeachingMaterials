@@ -81,22 +81,39 @@ usually well named (`English/B1/Grammar/Past simple test.docx`).
 - **Language**: from the most frequent function words (English, Czech, Slovak, German, French, Spanish, Italian, Polish);
   a second language with a noticeable share (Czech instructions in an English worksheet) is shown too.
 - **Level**, in this order:
-  1. the **name** of the file or of the nearest folder: `A2`, `A2-B1`, `B1+`, *Beginner*, *Elementary*,
-     *Pre-intermediate* (A2–B1), *Intermediate*, *Upper-intermediate*, *Advanced*, *Proficiency*, *Starters/Movers/Flyers*,
-     `KET`/`PET`/`FCE`/`CAE`/`CPE` (in capitals), Czech *začátečníci*, *mírně/středně pokročilí*;
-  2. a level **stated near the start of the text** (`Level: A2`, `CEFR B1`, `(B2) level`);
-  3. an **estimate from the vocabulary**: every English word is looked up in the CEFR-J word list (A1–B2, ~7,800
-     words) and the Octanove C1/C2 list; the level is the lowest one whose words cover 92 % of the content words
-     (each distinct word weighted by the square root of its frequency, names skipped). Long sentences raise it by one
-     level. The detail panel shows the profile (share of words per level) and *Why this level and type*.
+  1. the **name** of the file, then of the folders up from it: `A2`, `A2-B1`, `A2 B1`, `B1+`/`B1plus`, *Beginner*,
+     *Elementary*, *Pre-intermediate* (A2–B1), *Intermediate*, *Upper-intermediate*, *Advanced*, *Proficiency*,
+     *Starters/Movers/Flyers*, `KET`/`PET`/`FCE`/`CAE`/`CPE` (in capitals), Czech *začátečníci*, *mírně/středně
+     pokročilí*, Czech school years (*6. třída* → A1–A2, *8. třída* → A2) and coursebook series (*Project 1–5*,
+     *Kid's Box*, *Super Minds*…);
+  2. a level **stated in the text**: near the start (`Level: A2`, `CEFR B1`, `(B2) level`) or in a heading line
+     (`English A2 – Unit 3`); exercise labels such as *Exercise A1* do not count;
+  3. an **estimate from the content**: every English word is looked up in the CEFR-J word list (A1–B2, ~7,800 words)
+     and the Octanove C1/C2 list; the share of words per level, the share of unlisted words, word length and sentence
+     length go into a small linear model calibrated on the CEFR-SP corpus of level-annotated sentences
+     (`scripts/calibrate-level.py`; on held-out data 86 % exact and 100 % within one level). Close to the border
+     between two levels the result is a range (A2–B1).
+
+  The content estimate is kept also when the name states the level: the detail panel shows it on an A1–C2 scale and
+  notes when the text itself seems two or more levels easier or harder.
 - **Type** (several possible): test/quiz, game, grammar, vocabulary, reading, listening, writing, speaking,
   pronunciation, worksheet, lesson plan, flashcards, song, presentation, exam practice, answer key — from words in the
   name (English and Czech: *písemka, hra, slovíčka, poslech, klíč…*) and typical instructions in the text
   (*fill in, roll the dice, listen and…, Name: ____, /20 points*).
 - **Topics**: about 30 grammar points (*present perfect, conditionals, passive…*), 25 vocabulary themes
   (*food, family, school & education, travel, environment…*), occasions (*Christmas, Halloween…*) and exams
-  (*Cambridge KET…CPE, maturita, IELTS*).
-- **Keywords**, the **title** (document properties or first line) and the start of the text.
+  (*Cambridge KET…CPE, maturita, IELTS*). A topic must be what the document is about, not something it mentions:
+  - a vocabulary theme counts from the file name, its folder or the title, or from the text when at least four
+    different words of the theme make up 2 % of the words and are spread over at least three lines or sentences;
+  - a grammar point counts from anywhere in the path, or from the text when named twice or in the heading;
+  - only topics close to the strongest one are kept, at most four.
+- **Keywords** and the **title** (document properties or first line). The text itself is used for search only and is
+  not shown.
+
+The detail panel on the right works like Lightroom's: a header with the level, title and *Open*/*Show in folder*,
+then sections that open and close (and stay so): *Overview* (type, topics, tags, language), *Level* (where it comes
+from in plain words, the text's difficulty on an A1–C2 scale, words by level), *My classification*, *File* and *How it
+was classified*.
 
 The analysis is a heuristic. Everything can be corrected in *My classification* (level or range, types, tags, note);
 your edits win over the analysis and are kept when the file changes or moves.

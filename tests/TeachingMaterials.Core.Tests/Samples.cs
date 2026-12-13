@@ -45,4 +45,19 @@ public static class Samples
         pension schemes, healthcare provision and public policy, where the inertia induced by bewildering complexity
         can have profound and enduring ramifications for vulnerable citizens.
         """;
+
+    /// <summary>Written like a coursebook text at this level.</summary>
+    public const string A2Story = """
+        Last summer I went to London with my parents. We stayed in a small hotel near the river. On the first day we visited the Tower of London and we saw the famous bridge. It was very hot, so we bought ice cream in the park. In the evening we had dinner in an Italian restaurant. The pizza was delicious! On the second day it rained, so we went to a museum. I liked the old cars and the dinosaurs. My dad took a lot of photos. We came home by train on Sunday. I was tired but very happy. I want to go back next year.
+        """;
+
+    /// <summary>Written like a coursebook text at this level.</summary>
+    public const string B1Article = """
+        Many teenagers today spend more than four hours a day on their phones. Some parents are worried about this, but experts say that the situation is more complicated than it seems. Phones are not only used for games and social media; students also use them to look up information, to practise languages and to keep in touch with friends who live far away. However, too much screen time can cause problems with sleep and concentration. Doctors recommend that young people should switch off their devices at least an hour before going to bed. They also suggest that families agree on some simple rules, for example no phones during meals. In the end, it is not the phone itself that is the problem, but the way we use it.
+        """;
+
+    /// <summary>Written like a coursebook text at this level.</summary>
+    public const string B2Article = """
+        Working from home has become increasingly common since the pandemic, and many employees now expect to have the option. Supporters argue that it saves time and money, since workers no longer have to commute, and that it allows them to organise their day more flexibly. Some companies have also reported that productivity has actually improved. On the other hand, critics point out that remote work can lead to isolation and make it harder to separate professional and private life. Younger employees in particular may miss out on the informal learning that happens when they work alongside more experienced colleagues. As a result, a growing number of organisations are adopting a hybrid model, in which staff spend part of the week in the office and the rest at home.
+        """;
 }

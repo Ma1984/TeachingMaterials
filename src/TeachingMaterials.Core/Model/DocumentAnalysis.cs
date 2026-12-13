@@ -37,6 +37,21 @@ public sealed class DocumentAnalysis
     /// <summary>0–1: how sure the estimate is.</summary>
     public double LevelConfidence { get; set; }
 
+    /// <summary>What decided the level: the name or text that states it ("B1", "Pre-intermediate", "Level: A2").</summary>
+    public string? LevelMarker { get; set; }
+
+    /// <summary>The file or folder name that states the level (for <see cref="LevelSource.Path"/>).</summary>
+    public string? LevelMarkerIn { get; set; }
+
+    /// <summary>The level estimated from the content alone (also when the name states one), or null for too little English text.</summary>
+    public CefrLevel? ContentLevel { get; set; }
+
+    /// <summary>The content estimate as a number: 0 ≈ A1 … 5 ≈ C2.</summary>
+    public double? ContentScore { get; set; }
+
+    /// <summary>Types found in the file or folder names (the others come from the text or the format).</summary>
+    public List<MaterialType> TypesFromName { get; set; } = [];
+
     /// <summary>Shares of word occurrences per level A1…C2, plus a seventh share for words not in the word list.</summary>
     public double[] LevelProfile { get; set; } = [];
 
@@ -44,6 +59,9 @@ public sealed class DocumentAnalysis
 
     /// <summary>Topic ids (see <see cref="Analysis.Topics"/>).</summary>
     public List<string> Topics { get; set; } = [];
+
+    /// <summary>Why each topic was chosen, in the order of <see cref="Topics"/>.</summary>
+    public List<TopicHit> TopicHits { get; set; } = [];
 
     public List<string> Keywords { get; set; } = [];
 
@@ -60,4 +78,20 @@ public sealed class DocumentAnalysis
 
     /// <summary>Short notes on why the level/types were chosen (English, technical).</summary>
     public List<string> Evidence { get; set; } = [];
+}
+
+/// <summary>Why a topic was found: its name in the file or folder name, or words in the text.</summary>
+public sealed class TopicHit
+{
+    public string Id { get; set; } = "";
+
+    public bool FromName { get; set; }
+
+    /// <summary>Matches in the text.</summary>
+    public int Count { get; set; }
+
+    /// <summary>Some of the words that matched.</summary>
+    public List<string> Words { get; set; } = [];
+
+    public double Score { get; set; }
 }

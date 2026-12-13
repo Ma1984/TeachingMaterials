@@ -20,12 +20,28 @@ public static partial class LevelMarkers
         var code = Code().Match(folded);
         if (code.Success && CefrLevels.TryParse(code.Groups[1].Value, out var level))
         {
-            return (level, null, code.Value);
+            return (level, null, code.Value.Trim());
         }
 
         if (Words(folded) is { } words)
         {
             return words;
+        }
+
+        if (CzechGrade().Match(folded) is { Success: true } grade && int.TryParse(grade.Groups[1].Value, out var g) && g is >= 1 and <= 9)
+        {
+            // Czech basic school (RVP ZV: A1 by the end of grade 5, A2 by the end of grade 9).
+            return g switch
+            {
+                <= 5 => (CefrLevel.A1, null, grade.Value),
+                <= 7 => (CefrLevel.A1, CefrLevel.A2, grade.Value),
+                _ => (CefrLevel.A2, null, grade.Value),
+            };
+        }
+
+        if (Series().Match(folded) is { Success: true } series)
+        {
+            return SeriesLevel(series);
         }
 
         // Exam acronyms only in capitals ("PET", not "my pet").
@@ -72,7 +88,7 @@ public static partial class LevelMarkers
             return words with { Evidence = labeledWord.Value.Trim() };
         }
 
-        return null;
+        return InHeading(text.Length > 600 ? text[..600] : text);
     }
 
     private static (CefrLevel Level, CefrLevel? Max, string Evidence)? Words(string folded)
@@ -121,16 +137,83 @@ public static partial class LevelMarkers
         return null;
     }
 
+    /// <summary>Course books whose numbers or names stand for a level.</summary>
+    private static (CefrLevel Level, CefrLevel? Max, string Evidence)? SeriesLevel(Match match)
+    {
+        var text = match.Value;
+        if (match.Groups["project"].Success && int.TryParse(match.Groups["project"].Value, out var n))
+        {
+            return n switch
+            {
+                1 => (CefrLevel.A1, null, text),
+                2 => (CefrLevel.A1, CefrLevel.A2, text),
+                3 => (CefrLevel.A2, null, text),
+                4 => (CefrLevel.A2, CefrLevel.B1, text),
+                5 => (CefrLevel.B1, null, text),
+                _ => null,
+            };
+        }
+
+        return (CefrLevel.A1, null, text);
+    }
+
+    /// <summary>A level stated in a heading line ("English A2 – Unit 3", "ELEMENTARY"), in capitals for codes.</summary>
+    private static (CefrLevel Level, CefrLevel? Max, string Evidence)? InHeading(string text)
+    {
+        var lines = text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).Take(4);
+        foreach (var line in lines)
+        {
+            if (line.Length > 80 || ExerciseLabel().IsMatch(line))
+            {
+                continue;
+            }
+
+            var range = HeadingRange().Match(line);
+            if (range.Success && CefrLevels.TryParse(range.Groups[1].Value, out var low) && CefrLevels.TryParse(range.Groups[2].Value, out var high))
+            {
+                return Ordered(low, high, range.Value);
+            }
+
+            var code = HeadingCode().Match(line);
+            if (code.Success && CefrLevels.TryParse(code.Groups[1].Value, out var level))
+            {
+                return (level, null, code.Value);
+            }
+
+            if (Words(Tokenizer.Fold(line)) is { } words)
+            {
+                return words;
+            }
+        }
+
+        return null;
+    }
+
     private static (CefrLevel Level, CefrLevel? Max, string Evidence) Ordered(CefrLevel a, CefrLevel b, string evidence)
     {
         return a <= b ? (a, b == a ? null : b, evidence) : (b, a, evidence);
     }
 
-    [GeneratedRegex(@"(?<![\p{L}\d])([abc][12])\+?\s*(?:-|–|/|to|\+|&)\s*([abc][12])(?![\p{L}\d])")]
+    [GeneratedRegex(@"(?<![\p{L}\d])([abc][12])\+?\s*(?:-|–|/|to|\+|&|\s)\s*([abc][12])(?:\+|plus)?(?![\p{L}\d])")]
     private static partial Regex CodeRange();
 
-    [GeneratedRegex(@"(?<![\p{L}\d])([abc][12])\+?(?![\p{L}\d])")]
+    [GeneratedRegex(@"(?<![\p{L}\d])([abc][12])(?:\+|\s?plus)?(?![\p{L}\d])")]
     private static partial Regex Code();
+
+    [GeneratedRegex(@"(?<![\p{L}\d])([1-9])\s*\.?\s*(?:trida|tr\.|rocnik zs|tř)(?![\p{L}])")]
+    private static partial Regex CzechGrade();
+
+    [GeneratedRegex(@"(?<![\p{L}])project\s*(?<project>[1-5])(?![\d])|(?<![\p{L}])(?:kid'?s box|happy house|happy street|chit chat|super minds|hello kids)(?![\p{L}])")]
+    private static partial Regex Series();
+
+    [GeneratedRegex(@"(?<![\p{L}\d])([ABC][12])\+?\s*(?:-|–|/)\s*([ABC][12])(?![\p{L}\d])")]
+    private static partial Regex HeadingRange();
+
+    [GeneratedRegex(@"(?<![\p{L}\d])([ABC][12])\+?(?![\p{L}\d)\.])")]
+    private static partial Regex HeadingCode();
+
+    [GeneratedRegex(@"(?i)\b(?:exercise|ex\.|task|part|question|cviceni|cvičení|úkol|ukol|answer)\b")]
+    private static partial Regex ExerciseLabel();
 
     [GeneratedRegex(@"(?:level|cefr|uroven|urovne)\s*:?\s*([abc][12])\s*(?:-|–|/|to)\s*([abc][12])(?![\p{L}\d])")]
     private static partial Regex TextRange();

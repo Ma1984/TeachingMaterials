@@ -4,6 +4,7 @@
         xmlns:l="using:TeachingMaterials.App.Localization"
         xmlns:t="using:TeachingMaterials.App.Theming"
         xmlns:s="using:TeachingMaterials.Core.Settings"
+        xmlns:c="using:TeachingMaterials.App.Controls"
         x:Class="TeachingMaterials.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{l:Tr AppTitle}"
@@ -12,6 +13,11 @@
 
   <Window.Resources>
     <t:ShareToWidthConverter x:Key="ShareWidth" MaxWidth="150" />
+    <DataTemplate x:Key="ChipTemplate" x:DataType="vm:ChipViewModel">
+      <Border Classes="chip" Background="{Binding Background}" BorderBrush="{Binding Border}">
+        <TextBlock Text="{Binding Label}" />
+      </Border>
+    </DataTemplate>
   </Window.Resources>
 
   <Window.KeyBindings>
@@ -68,8 +74,20 @@
         <Button Grid.Column="1" Margin="6,0,0,0" Content="⟳" Command="{Binding CheckCommand}" IsEnabled="{Binding HasCatalog}"
                 ToolTip.Tip="{l:Tr CheckTip}" />
         <Rectangle Grid.Column="2" Width="12" />
-        <TextBox Grid.Column="3" x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{l:Tr SearchWatermark}"
-                 IsEnabled="{Binding HasCatalog}" ToolTip.Tip="{l:Tr SearchHelp}" />
+        <Grid Grid.Column="3" ColumnDefinitions="*,Auto">
+          <TextBox x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{l:Tr SearchWatermark}"
+                   IsEnabled="{Binding HasCatalog}" />
+          <Button Grid.Column="1" Margin="4,0,0,0" Content="?" FontWeight="SemiBold" MinWidth="32" ToolTip.Tip="{l:Tr SearchHelpTitle}">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedLeft">
+                <StackPanel Width="380" Spacing="6">
+                  <TextBlock Classes="section" Margin="0" Text="{l:Tr SearchHelpTitle}" />
+                  <TextBlock TextWrapping="Wrap" Text="{l:Tr SearchHelp}" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
         <ComboBox Grid.Column="4" Margin="8,0,0,0" ItemsSource="{Binding SortChoices}" SelectedItem="{Binding SelectedSort}"
                   MinWidth="150" ToolTip.Tip="{l:Tr SortTip}">
           <ComboBox.ItemTemplate>
@@ -122,7 +140,7 @@
       <Button Content="{l:Tr ChooseFolder}" Command="{Binding ChooseFolderCommand}" Classes="accent" HorizontalAlignment="Left" Padding="16,8" />
     </StackPanel>
 
-    <Grid Grid.Row="1" ColumnDefinitions="270,4,*,4,400" IsVisible="{Binding HasCatalog}">
+    <Grid Grid.Row="1" ColumnDefinitions="270,4,*,4,380" IsVisible="{Binding HasCatalog}">
 
       <!-- Filters -->
       <DockPanel Grid.Column="0">
@@ -201,30 +219,37 @@
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:ResultItemViewModel">
               <Grid ColumnDefinitions="Auto,*" Opacity="{Binding RowOpacity}">
-                <Border Classes="badge" Background="{Binding LevelBrush}" MinWidth="44" VerticalAlignment="Top" Margin="0,2,10,0">
-                  <TextBlock Text="{Binding LevelText}" HorizontalAlignment="Center" />
-                </Border>
-                <StackPanel Grid.Column="1" Spacing="1">
-                  <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock FontWeight="SemiBold" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" />
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                      <TextBlock Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" Text="{Binding StatusText}" FontSize="12"
-                                 IsVisible="{Binding StatusText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                      <TextBlock Classes="dim" FontSize="11" Text="{Binding KindText}" />
-                    </StackPanel>
-                  </Grid>
-                  <TextBlock Text="{Binding Title}" IsVisible="{Binding HasTitle}" TextTrimming="CharacterEllipsis" FontSize="13" />
-                  <TextBlock FontSize="12" TextTrimming="CharacterEllipsis">
-                    <Run Text="{Binding TypesText}" Foreground="{DynamicResource SystemControlForegroundAccentBrush}" />
-                    <Run Text="  " />
-                    <Run Text="{Binding TopicsText}" />
-                  </TextBlock>
-                  <StackPanel Orientation="Horizontal" Spacing="10">
-                    <TextBlock Classes="dim" FontSize="11" Text="{Binding FolderText}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
-                    <Border Classes="chip" Margin="0" Padding="6,0" IsVisible="{Binding HasTags}">
-                      <TextBlock FontSize="11" Text="{Binding TagsText}" />
-                    </Border>
+                <!-- Level badge with the file format under it -->
+                <Border Background="{Binding LevelBrush}" CornerRadius="6" Width="54" Height="46" VerticalAlignment="Top" Margin="0,1,12,0"
+                        ToolTip.Tip="{Binding LevelTip}">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding LevelText}" Foreground="White" FontWeight="Bold" FontSize="{Binding LevelFontSize}"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding KindText}" Foreground="White" Opacity="0.8" FontSize="10" HorizontalAlignment="Center" />
                   </StackPanel>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="3">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock FontWeight="SemiBold" FontSize="14" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Margin="8,0,0,0" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"
+                               Text="{Binding StatusText}" FontSize="12"
+                               IsVisible="{Binding StatusText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Chips}" IsVisible="{Binding HasChips}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ChipViewModel">
+                        <Border Classes="chip" Background="{Binding Background}" BorderBrush="{Binding Border}">
+                          <TextBlock Text="{Binding Label}" />
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="dim" FontSize="11" Text="{Binding LocationText}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
               </Grid>
             </DataTemplate>
@@ -234,122 +259,202 @@
 
       <GridSplitter Grid.Column="3" ResizeDirection="Columns" Background="{DynamicResource SystemControlBackgroundBaseLowBrush}" />
 
-      <!-- Detail of the selected document -->
-      <ScrollViewer Grid.Column="4" HorizontalScrollBarVisibility="Disabled" DataContext="{Binding Detail}" x:DataType="vm:DetailViewModel">
-        <StackPanel Margin="14,10,14,14" IsVisible="{Binding HasEntry}">
-          <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
-          <SelectableTextBlock Classes="dim" Text="{Binding FileName}" TextWrapping="Wrap" Margin="0,2,0,8" />
-          <WrapPanel>
-            <Button Margin="0,0,6,6" Content="{l:Tr Open}" Classes="accent"
-                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenSelectedCommand}" ToolTip.Tip="{l:Tr OpenTip}" />
-            <Button Margin="0,0,6,6" Content="{l:Tr ShowInFolder}"
-                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowSelectedInFolderCommand}" />
-            <Button Margin="0,0,6,6" Content="{l:Tr OnlyThisFolder}"
-                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).FilterBySelectedFolderCommand}" />
-          </WrapPanel>
-          <TextBlock Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" Text="{l:Tr MissingInfo}" TextWrapping="Wrap"
-                     IsVisible="{Binding IsMissing}" Margin="0,0,0,6" />
-
-          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,4,0,0">
-            <Grid.Styles>
-              <Style Selector="TextBlock.key">
-                <Setter Property="Margin" Value="0,3,12,3" />
-                <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
-              </Style>
-              <Style Selector="TextBlock.value">
-                <Setter Property="Margin" Value="0,3" />
-                <Setter Property="TextWrapping" Value="Wrap" />
-              </Style>
-            </Grid.Styles>
-            <TextBlock Classes="key" Grid.Row="0" Text="{l:Tr DetailLevel}" />
-            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="0,2">
-              <Border Classes="badge" Background="{Binding LevelBrush}">
-                <TextBlock Text="{Binding LevelText}" />
-              </Border>
-              <TextBlock Classes="dim" VerticalAlignment="Center" Text="{Binding LevelSourceText}" TextWrapping="Wrap" FontSize="12" />
-            </StackPanel>
-            <TextBlock Classes="key" Grid.Row="1" Text="{l:Tr DetailType}" />
-            <TextBlock Classes="value" Grid.Row="1" Grid.Column="1" Text="{Binding TypesText}" />
-            <TextBlock Classes="key" Grid.Row="2" Text="{l:Tr DetailTopics}" />
-            <TextBlock Classes="value" Grid.Row="2" Grid.Column="1" Text="{Binding TopicsText}" />
-            <TextBlock Classes="key" Grid.Row="3" Text="{l:Tr DetailLanguage}" />
-            <TextBlock Classes="value" Grid.Row="3" Grid.Column="1" Text="{Binding LanguageText}" />
-            <TextBlock Classes="key" Grid.Row="4" Text="{l:Tr DetailKeywords}" />
-            <TextBlock Classes="value" Grid.Row="4" Grid.Column="1" Text="{Binding KeywordsText}" />
-            <TextBlock Classes="key" Grid.Row="5" Text="{l:Tr DetailFile}" />
-            <TextBlock Classes="value" Grid.Row="5" Grid.Column="1" Text="{Binding StatsText}" />
-            <TextBlock Classes="key" Grid.Row="6" Text="{l:Tr DetailFolder}" />
-            <SelectableTextBlock Grid.Row="6" Grid.Column="1" Margin="0,3" TextWrapping="Wrap" Text="{Binding FolderText}" />
-          </Grid>
-
-          <TextBlock Classes="section" Text="{l:Tr DetailProfile}" IsVisible="{Binding HasProfile}" />
-          <ItemsControl ItemsSource="{Binding Profile}" IsVisible="{Binding HasProfile}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:ProfileBar">
-                <Grid ColumnDefinitions="90,Auto,Auto" Margin="0,1">
-                  <TextBlock FontSize="12" Text="{Binding Label}" />
-                  <Rectangle Grid.Column="1" Height="10" Fill="{Binding Brush}" HorizontalAlignment="Left"
-                             Width="{Binding Share, Converter={StaticResource ShareWidth}}" />
-                  <TextBlock Grid.Column="2" Classes="dim" FontSize="11" Margin="6,0,0,0" Text="{Binding Percent}" />
+      <!-- Detail of the selected document: a header and collapsible sections, like Lightroom's right panel -->
+      <Grid Grid.Column="4" DataContext="{Binding Detail}" x:DataType="vm:DetailViewModel">
+        <TextBlock Classes="dim" Margin="20" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                   Text="{l:Tr SelectMaterial}" IsVisible="{Binding !HasEntry}" />
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasEntry}">
+          <StackPanel>
+            <!-- Header: level, title, actions -->
+            <Border Padding="14,12" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Background="{Binding LevelBrush}" CornerRadius="8" MinWidth="66" Height="58" Padding="8,0" VerticalAlignment="Top" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding LevelText}" Foreground="White" FontWeight="Bold" FontSize="22"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock FontSize="17" FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                    <TextBlock FontSize="12" Text="{Binding LevelName}" TextWrapping="Wrap" />
+                    <SelectableTextBlock Classes="dim" FontSize="11" Text="{Binding FileName}" TextWrapping="Wrap" />
+                  </StackPanel>
                 </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Content="{l:Tr Open}" Classes="accent" Padding="14,5"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenSelectedCommand}" ToolTip.Tip="{l:Tr OpenTip}" />
+                  <Button Content="{l:Tr ShowInFolder}"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowSelectedInFolderCommand}" />
+                </StackPanel>
+                <TextBlock Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" Text="{l:Tr MissingInfo}" TextWrapping="Wrap"
+                           IsVisible="{Binding IsMissing}" />
+              </StackPanel>
+            </Border>
 
-          <TextBlock Classes="section" Text="{l:Tr DetailContent}" />
-          <Border Background="{DynamicResource SystemControlBackgroundBaseLowBrush}" CornerRadius="4" Padding="8" IsVisible="{Binding HasExcerpt}">
-            <SelectableTextBlock Text="{Binding Excerpt}" TextWrapping="Wrap" FontSize="12" />
-          </Border>
-          <TextBlock Classes="dim" Text="{Binding NoTextInfo}" TextWrapping="Wrap" FontSize="12" />
+            <c:Section Header="{l:Tr SectionOverview}" IsExpanded="{Binding OverviewExpanded}">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="key" Text="{l:Tr DetailType}" />
+                <ItemsControl ItemsSource="{Binding TypeChips}" IsVisible="{Binding HasTypes}" ItemTemplate="{StaticResource ChipTemplate}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <TextBlock Classes="dim" FontSize="12" Text="{l:Tr NoTypes}" IsVisible="{Binding HasNoTypes}" />
+                <TextBlock Classes="key" Text="{l:Tr DetailTopics}" />
+                <ItemsControl ItemsSource="{Binding TopicChips}" IsVisible="{Binding HasTopics}" ItemTemplate="{StaticResource ChipTemplate}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <TextBlock Classes="dim" FontSize="12" Text="{l:Tr NoTopics}" IsVisible="{Binding HasNoTopics}" />
+                <TextBlock Classes="key" Text="{l:Tr EditTags}" IsVisible="{Binding HasTags}" />
+                <ItemsControl ItemsSource="{Binding TagChips}" IsVisible="{Binding HasTags}" ItemTemplate="{StaticResource ChipTemplate}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <TextBlock Classes="key" Text="{l:Tr DetailLanguage}" />
+                <TextBlock Text="{Binding LanguageText}" />
+                <TextBlock Classes="dim" FontSize="12" Margin="0,6,0,0" Text="{Binding NoTextInfo}" TextWrapping="Wrap" IsVisible="{Binding HasNoTextInfo}" />
+              </StackPanel>
+            </c:Section>
 
-          <!-- The user's own classification -->
-          <TextBlock Classes="section" Margin="0,16,0,4" Text="{l:Tr EditHeader}" />
-          <StackPanel IsEnabled="{Binding CanEdit}" Spacing="6">
-            <TextBlock Classes="dim" FontSize="12" TextWrapping="Wrap" Text="{l:Tr EditHint}" />
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock VerticalAlignment="Center" Text="{l:Tr EditLevel}" Width="70" />
-              <ComboBox ItemsSource="{Binding LevelChoices}" SelectedItem="{Binding SelectedLevel}" MinWidth="120">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:LevelChoice">
-                    <TextBlock Text="{Binding Label}" />
+            <c:Section Header="{l:Tr SectionLevel}" IsExpanded="{Binding LevelExpanded}">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{Binding LevelExplanation}" TextWrapping="Wrap" />
+                <StackPanel IsVisible="{Binding HasContentLevel}" Spacing="4" Margin="0,4,0,0">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="key" Margin="0,3,0,1" Text="{l:Tr ContentDifficulty}" />
+                    <TextBlock FontSize="12" Margin="0,3,0,1" FontWeight="SemiBold" Text="{Binding ContentLevelText}" />
+                  </StackPanel>
+                  <!-- A1…C2 scale with a marker where the text is -->
+                  <Grid Width="300" HorizontalAlignment="Left" RowDefinitions="Auto,Auto">
+                    <ItemsControl ItemsSource="{Binding ScaleBrushes}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="IBrush">
+                          <Border Background="{Binding}" Height="8" Margin="1,0" CornerRadius="2" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Path Grid.Row="1" Data="M 6 0 L 12 8 L 0 8 Z" Fill="{DynamicResource SystemControlForegroundBaseHighBrush}"
+                          HorizontalAlignment="Left" Margin="{Binding ContentMarkerMargin}" />
+                    <UniformGrid Grid.Row="1" Rows="1" Margin="0,8,0,0">
+                      <TextBlock Classes="dim" FontSize="10" HorizontalAlignment="Center" Text="A1" />
+                      <TextBlock Classes="dim" FontSize="10" HorizontalAlignment="Center" Text="A2" />
+                      <TextBlock Classes="dim" FontSize="10" HorizontalAlignment="Center" Text="B1" />
+                      <TextBlock Classes="dim" FontSize="10" HorizontalAlignment="Center" Text="B2" />
+                      <TextBlock Classes="dim" FontSize="10" HorizontalAlignment="Center" Text="C1" />
+                      <TextBlock Classes="dim" FontSize="10" HorizontalAlignment="Center" Text="C2" />
+                    </UniformGrid>
+                  </Grid>
+                  <TextBlock Classes="dim" FontSize="12" FontStyle="Italic" TextWrapping="Wrap" Margin="0,2,0,0"
+                             Text="{Binding MismatchText}" IsVisible="{Binding HasMismatch}" />
+                </StackPanel>
+                <TextBlock Classes="key" Margin="0,6,0,0" Text="{l:Tr DetailProfile}" IsVisible="{Binding HasProfile}" />
+                <ItemsControl ItemsSource="{Binding Profile}" IsVisible="{Binding HasProfile}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ProfileBar">
+                      <Grid ColumnDefinitions="90,Auto,Auto" Margin="0,1">
+                        <TextBlock FontSize="12" Text="{Binding Label}" />
+                        <Rectangle Grid.Column="1" Height="10" Fill="{Binding Brush}" HorizontalAlignment="Left" RadiusX="2" RadiusY="2"
+                                   Width="{Binding Share, Converter={StaticResource ShareWidth}}" />
+                        <TextBlock Grid.Column="2" Classes="dim" FontSize="11" Margin="6,0,0,0" Text="{Binding Percent}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </c:Section>
+
+            <c:Section Header="{l:Tr EditHeader}" IsExpanded="{Binding EditExpanded}">
+              <StackPanel IsEnabled="{Binding CanEdit}" Spacing="6">
+                <TextBlock Classes="dim" FontSize="12" TextWrapping="Wrap" Text="{l:Tr EditHint}" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock VerticalAlignment="Center" Text="{l:Tr EditLevel}" Width="70" />
+                  <ComboBox ItemsSource="{Binding LevelChoices}" SelectedItem="{Binding SelectedLevel}" MinWidth="120">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:LevelChoice">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBlock VerticalAlignment="Center" Text="–" />
+                  <ComboBox ItemsSource="{Binding LevelMaxChoices}" SelectedItem="{Binding SelectedLevelMax}" MinWidth="100"
+                            ToolTip.Tip="{l:Tr EditLevelMaxTip}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:LevelChoice">
+                        <TextBlock Text="{Binding Label}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </StackPanel>
+                <TextBlock Text="{l:Tr EditTypes}" />
+                <ItemsControl ItemsSource="{Binding TypeToggles}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TypeToggleViewModel">
+                      <ToggleButton Margin="0,0,4,4" Padding="8,2" FontSize="12" Content="{Binding Label}" IsChecked="{Binding IsOn}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Content="{l:Tr EditResetTypes}" Command="{Binding ResetTypesCommand}" IsVisible="{Binding TypesAreManual}" Padding="8,2" />
+                <TextBlock Text="{l:Tr EditTags}" />
+                <TextBox Text="{Binding TagsText}" PlaceholderText="{l:Tr EditTagsWatermark}" />
+                <TextBlock Text="{l:Tr EditNote}" />
+                <TextBox Text="{Binding NoteText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" />
+              </StackPanel>
+            </c:Section>
+
+            <c:Section Header="{l:Tr SectionFile}" IsExpanded="{Binding FileExpanded}">
+              <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                  <TextBlock Classes="key" Grid.Row="0" Text="{l:Tr DetailFolder}" />
+                  <SelectableTextBlock Classes="value" Grid.Row="0" Grid.Column="1" Text="{Binding FolderText}" />
+                  <TextBlock Classes="key" Grid.Row="1" Text="{l:Tr DetailFormat}" />
+                  <TextBlock Classes="value" Grid.Row="1" Grid.Column="1" Text="{Binding FormatText}" />
+                  <TextBlock Classes="key" Grid.Row="2" Text="{l:Tr DetailPages}" IsVisible="{Binding HasPages}" />
+                  <TextBlock Classes="value" Grid.Row="2" Grid.Column="1" Text="{Binding PagesText}" IsVisible="{Binding HasPages}" />
+                  <TextBlock Classes="key" Grid.Row="3" Text="{l:Tr DetailWords}" IsVisible="{Binding HasWords}" />
+                  <TextBlock Classes="value" Grid.Row="3" Grid.Column="1" Text="{Binding WordsText}" IsVisible="{Binding HasWords}" />
+                  <TextBlock Classes="key" Grid.Row="4" Text="{l:Tr DetailSize}" />
+                  <TextBlock Classes="value" Grid.Row="4" Grid.Column="1" Text="{Binding SizeText}" />
+                  <TextBlock Classes="key" Grid.Row="5" Text="{l:Tr DetailModified}" />
+                  <TextBlock Classes="value" Grid.Row="5" Grid.Column="1" Text="{Binding ModifiedText}" />
+                </Grid>
+                <Button Content="{l:Tr OnlyThisFolder}" HorizontalAlignment="Left"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).FilterBySelectedFolderCommand}" />
+              </StackPanel>
+            </c:Section>
+
+            <c:Section Header="{l:Tr DetailWhy}" IsExpanded="{Binding WhyExpanded}">
+              <ItemsControl ItemsSource="{Binding WhyItems}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <Grid ColumnDefinitions="14,*" Margin="0,1">
+                      <TextBlock Classes="dim" Text="•" FontSize="12" />
+                      <TextBlock Grid.Column="1" Classes="dim" FontSize="12" Text="{Binding}" TextWrapping="Wrap" />
+                    </Grid>
                   </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-              <TextBlock VerticalAlignment="Center" Text="–" />
-              <ComboBox ItemsSource="{Binding LevelMaxChoices}" SelectedItem="{Binding SelectedLevelMax}" MinWidth="110"
-                        ToolTip.Tip="{l:Tr EditLevelMaxTip}">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:LevelChoice">
-                    <TextBlock Text="{Binding Label}" />
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-            </StackPanel>
-            <TextBlock Text="{l:Tr EditTypes}" />
-            <ItemsControl ItemsSource="{Binding TypeToggles}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <WrapPanel />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:TypeToggleViewModel">
-                  <ToggleButton Margin="0,0,4,4" Padding="8,2" FontSize="12" Content="{Binding Label}" IsChecked="{Binding IsOn}" />
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <Button Content="{l:Tr EditResetTypes}" Command="{Binding ResetTypesCommand}" IsVisible="{Binding TypesAreManual}" Padding="8,2" />
-            <TextBlock Text="{l:Tr EditTags}" />
-            <TextBox Text="{Binding TagsText}" PlaceholderText="{l:Tr EditTagsWatermark}" />
-            <TextBlock Text="{l:Tr EditNote}" />
-            <TextBox Text="{Binding NoteText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" />
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </c:Section>
           </StackPanel>
-
-          <Expander Header="{l:Tr DetailWhy}" Margin="0,14,0,0" IsExpanded="False">
-            <SelectableTextBlock Classes="dim" FontSize="12" Text="{Binding EvidenceText}" TextWrapping="Wrap" />
-          </Expander>
-        </StackPanel>
-      </ScrollViewer>
+        </ScrollViewer>
+      </Grid>
     </Grid>
 
     <!-- Status bar -->

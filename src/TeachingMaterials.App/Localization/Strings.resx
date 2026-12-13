@@ -8,8 +8,19 @@
   <data name="ChooseFolder" xml:space="preserve"><value>Choose folder…</value></data>
   <data name="ChooseFolderTip" xml:space="preserve"><value>The folder with your materials (Ctrl+O). It stays selected until you choose another one.</value></data>
   <data name="CheckTip" xml:space="preserve"><value>Check the folder for new, changed, moved and missing files (F5)</value></data>
-  <data name="SearchWatermark" xml:space="preserve"><value>Search… e.g. education system level:b1 type:game</value></data>
-  <data name="SearchHelp" xml:space="preserve"><value>All words must appear (name, folder, topics, tags, text). "exact phrase", -exclude, level:a2-b1, type:game, topic:food, tag:…, lang:en, ext:pdf, folder:"…". Case and accents are ignored.</value></data>
+  <data name="SearchWatermark" xml:space="preserve"><value>Search by word, topic or file name…</value></data>
+  <data name="SearchHelp" xml:space="preserve"><value>Type one or more words: only materials that contain all of them are shown (in the name, folder, topics, tags or text). Capital letters and accents don't matter.
+
+Tips:
+•  "exact phrase" in quotes
+•  -word leaves out materials with that word
+•  level:b1 or level:a2-b1
+•  type:game, type:test
+•  topic:food
+•  tag:7a (your own tags)
+•  ext:pdf (file format)
+
+The filters on the left do the same with clicks.</value></data>
   <data name="SortTip" xml:space="preserve"><value>Order of the results</value></data>
   <data name="SortRelevance" xml:space="preserve"><value>Best match</value></data>
   <data name="SortName" xml:space="preserve"><value>Name</value></data>
@@ -56,20 +67,14 @@
   <data name="DetailType" xml:space="preserve"><value>Type</value></data>
   <data name="DetailTopics" xml:space="preserve"><value>Topics</value></data>
   <data name="DetailLanguage" xml:space="preserve"><value>Language</value></data>
-  <data name="DetailKeywords" xml:space="preserve"><value>Keywords</value></data>
   <data name="DetailFile" xml:space="preserve"><value>File</value></data>
   <data name="DetailFolder" xml:space="preserve"><value>Folder</value></data>
   <data name="DetailProfile" xml:space="preserve"><value>Vocabulary by level</value></data>
-  <data name="DetailContent" xml:space="preserve"><value>Content</value></data>
-  <data name="DetailWhy" xml:space="preserve"><value>Why this level and type</value></data>
+  <data name="DetailWhy" xml:space="preserve"><value>How it was classified</value></data>
   <data name="ProfileOffList" xml:space="preserve"><value>not in list</value></data>
   <data name="LevelSourceManual" xml:space="preserve"><value>set by you</value></data>
   <data name="LevelSourcePath" xml:space="preserve"><value>from the file or folder name</value></data>
   <data name="LevelSourceText" xml:space="preserve"><value>stated in the document</value></data>
-  <data name="LevelSourceVocabulary" xml:space="preserve"><value>estimated from the vocabulary (confidence {0})</value></data>
-  <data name="LevelSourceNone" xml:space="preserve"><value>unknown — set it below</value></data>
-  <data name="StatsPages" xml:space="preserve"><value>{0} pages</value></data>
-  <data name="StatsWords" xml:space="preserve"><value>{0} words</value></data>
   <data name="NoTextGoogle" xml:space="preserve"><value>A native Google file: only its name and folder are known on this computer. Open opens it in the browser.</value></data>
   <data name="NoTextMedia" xml:space="preserve"><value>Picture, audio or video: cataloged by name and folder.</value></data>
   <data name="NoTextPdf" xml:space="preserve"><value>No text in this PDF (probably a scan): cataloged by name and folder.</value></data>
@@ -121,4 +126,38 @@
   <data name="SettingsAbout" xml:space="preserve"><value>About</value></data>
   <data name="SettingsAboutText" xml:space="preserve"><value>Teaching Materials — offline catalog of teaching materials. Nothing is sent anywhere: documents are read and analyzed on this computer.</value></data>
   <data name="SettingsAttribution" xml:space="preserve"><value>Word levels: CEFR-J Wordlist Version 1.5, compiled by Yukio Tono, Tokyo University of Foreign Studies; Octanove Vocabulary Profile C1/C2 1.0 (CC BY-SA 4.0). PDF reading: PdfPig (Apache 2.0).</value></data>
+  <data name="SearchHelpTitle" xml:space="preserve"><value>How to search</value></data>
+  <data name="SelectMaterial" xml:space="preserve"><value>Select a material in the list to see its details.</value></data>
+  <data name="SectionOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="SectionLevel" xml:space="preserve"><value>Level</value></data>
+  <data name="SectionFile" xml:space="preserve"><value>File</value></data>
+  <data name="LevelNameUnknown" xml:space="preserve"><value>Level not known</value></data>
+  <data name="LevelSourceEstimate" xml:space="preserve"><value>estimated from the text</value></data>
+  <data name="LevelWhyManual" xml:space="preserve"><value>You set this level yourself (My classification).</value></data>
+  <data name="LevelWhyFile" xml:space="preserve"><value>The file name “{0}” states the level.</value></data>
+  <data name="LevelWhyFolder" xml:space="preserve"><value>The file is in the folder “{0}”, which is for this level.</value></data>
+  <data name="LevelWhyText" xml:space="preserve"><value>The document itself says “{0}”.</value></data>
+  <data name="LevelWhyContent" xml:space="preserve"><value>Estimated from the words and the length of the sentences in the text. Reliability: {0}.</value></data>
+  <data name="LevelWhyNone" xml:space="preserve"><value>There is not enough English text to judge. You can set the level in My classification.</value></data>
+  <data name="ReliabilityHigh" xml:space="preserve"><value>good</value></data>
+  <data name="ReliabilityMedium" xml:space="preserve"><value>medium</value></data>
+  <data name="ReliabilityLow" xml:space="preserve"><value>low</value></data>
+  <data name="ContentDifficulty" xml:space="preserve"><value>Difficulty of the text:</value></data>
+  <data name="ContentEasier" xml:space="preserve"><value>The text itself seems easier (around {0}).</value></data>
+  <data name="ContentHarder" xml:space="preserve"><value>The text itself seems harder (around {0}).</value></data>
+  <data name="NoTypes" xml:space="preserve"><value>Not recognized</value></data>
+  <data name="NoTopics" xml:space="preserve"><value>No clear topic</value></data>
+  <data name="DetailFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="DetailPages" xml:space="preserve"><value>Pages</value></data>
+  <data name="DetailWords" xml:space="preserve"><value>Words</value></data>
+  <data name="DetailSize" xml:space="preserve"><value>Size</value></data>
+  <data name="DetailModified" xml:space="preserve"><value>Changed</value></data>
+  <data name="WhyLevel" xml:space="preserve"><value>Level: {0}</value></data>
+  <data name="WhyContent" xml:space="preserve"><value>Text score {0} on a scale from 0 (A1) to 5 (C2); {1} words per sentence on average.</value></data>
+  <data name="WhyTypeManual" xml:space="preserve"><value>{0}: set by you</value></data>
+  <data name="WhyTypeName" xml:space="preserve"><value>{0}: in the file or folder name</value></data>
+  <data name="WhyTypeText" xml:space="preserve"><value>{0}: from the text or the file format</value></data>
+  <data name="WhyTopicName" xml:space="preserve"><value>{0}: in the name</value></data>
+  <data name="WhyTopicText" xml:space="preserve"><value>{0}: {1}× in the text ({2})</value></data>
+  <data name="WhyKeywords" xml:space="preserve"><value>Frequent words: {0}</value></data>
 </root>

@@ -49,7 +49,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _appearance.ApplyLanguage(Settings.Language);
         _appearance.ApplyTheme(Settings.Theme);
 
-        Detail = new DetailViewModel(OnEntryEdited);
+        Detail = new DetailViewModel(OnEntryEdited, Settings.CollapsedSections, SaveSettings);
         _searchDelay = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _searchDelay.Tick += (_, _) =>
         {

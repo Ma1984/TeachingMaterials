@@ -102,7 +102,7 @@ public static class CatalogScanner
                     }
 
                     // New analyzer rules: re-analyze the stored text, no need to read the file again.
-                    if (existing.Analysis?.AnalyzerVersion != DocumentAnalyzer.Version && existing.Text is not null)
+                    if (existing.Analysis is not null && existing.Analysis.AnalyzerVersion != DocumentAnalyzer.Version)
                     {
                         Reanalyze(existing, now);
                         reanalyzed++;

@@ -27,9 +27,42 @@ public sealed class ResultItemViewModel(CatalogEntry entry) : ObservableObject
 
     public bool HasTitle => Title is not null;
 
+    /// <summary>The main line of the row: the document's title, or the file name without its extension.</summary>
+    public string DisplayName => Title ?? Path.GetFileNameWithoutExtension(Entry.FileName);
+
+    /// <summary>Under the title: where the file is and what it is called.</summary>
+    public string LocationText => Title is null ? FolderText : $"{FolderText}  ·  {Entry.FileName}";
+
+    public IReadOnlyList<ChipViewModel> Chips => ChipViewModel.For(Entry, Czech, maxTopics: 3);
+
+    public bool HasChips => Chips.Count > 0;
+
+    /// <summary>A long range ("A2–B1") gets a smaller font in the badge.</summary>
+    public double LevelFontSize => LevelText.Length > 2 ? 12 : 16;
+
     public string LevelText => Entry.EffectiveLevel is null ? "?" : CefrLevels.Format(Entry.EffectiveLevel, Entry.EffectiveLevelMax);
 
     public IBrush LevelBrush => LevelColors.For(Entry.EffectiveLevel);
+
+    /// <summary>Tooltip of the badge: the level's name and where it comes from.</summary>
+    public string LevelTip
+    {
+        get
+        {
+            if (Entry.EffectiveLevel is not { } level)
+            {
+                return Loc.Instance["LevelNameUnknown"];
+            }
+
+            var source = Entry.Edits.Level is not null ? "LevelSourceManual" : Entry.Analysis?.LevelSource switch
+            {
+                LevelSource.Path => "LevelSourcePath",
+                LevelSource.Text => "LevelSourceText",
+                _ => "LevelSourceEstimate",
+            };
+            return $"{Labels.LevelName(level, Czech)} — {Loc.Instance[source]}";
+        }
+    }
 
     /// <summary>Hand-set level: shown with a marker.</summary>
     public bool LevelIsManual => Entry.Edits.Level is not null;

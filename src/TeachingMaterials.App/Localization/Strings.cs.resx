@@ -8,8 +8,19 @@
   <data name="ChooseFolder" xml:space="preserve"><value>Vybrat složku…</value></data>
   <data name="ChooseFolderTip" xml:space="preserve"><value>Složka s materiály (Ctrl+O). Zůstane vybraná, dokud nezvolíte jinou.</value></data>
   <data name="CheckTip" xml:space="preserve"><value>Zkontrolovat složku: nové, změněné, přesunuté a chybějící soubory (F5)</value></data>
-  <data name="SearchWatermark" xml:space="preserve"><value>Hledat… např. education system level:b1 type:hra</value></data>
-  <data name="SearchHelp" xml:space="preserve"><value>Musí se najít všechna slova (název, složka, témata, štítky, text). "přesná fráze", -vyloučit, level:a2-b1, type:hra, topic:jidlo, tag:…, lang:en, ext:pdf, folder:"…". Velikost písmen a diakritika se ignorují.</value></data>
+  <data name="SearchWatermark" xml:space="preserve"><value>Hledat podle slova, tématu nebo názvu…</value></data>
+  <data name="SearchHelp" xml:space="preserve"><value>Napište jedno nebo více slov: zobrazí se jen materiály, které obsahují všechna (v názvu, složce, tématech, štítcích nebo textu). Na velkých písmenech a diakritice nezáleží.
+
+Tipy:
+•  "přesná fráze" v uvozovkách
+•  -slovo vynechá materiály s tímto slovem
+•  level:b1 nebo level:a2-b1
+•  type:hra, type:test
+•  topic:jidlo
+•  tag:7a (vaše štítky)
+•  ext:pdf (formát souboru)
+
+Filtry vlevo dělají totéž klikáním.</value></data>
   <data name="SortTip" xml:space="preserve"><value>Řazení výsledků</value></data>
   <data name="SortRelevance" xml:space="preserve"><value>Nejlepší shoda</value></data>
   <data name="SortName" xml:space="preserve"><value>Název</value></data>
@@ -56,20 +67,14 @@
   <data name="DetailType" xml:space="preserve"><value>Typ</value></data>
   <data name="DetailTopics" xml:space="preserve"><value>Témata</value></data>
   <data name="DetailLanguage" xml:space="preserve"><value>Jazyk</value></data>
-  <data name="DetailKeywords" xml:space="preserve"><value>Klíčová slova</value></data>
   <data name="DetailFile" xml:space="preserve"><value>Soubor</value></data>
   <data name="DetailFolder" xml:space="preserve"><value>Složka</value></data>
   <data name="DetailProfile" xml:space="preserve"><value>Slovní zásoba podle úrovní</value></data>
-  <data name="DetailContent" xml:space="preserve"><value>Obsah</value></data>
-  <data name="DetailWhy" xml:space="preserve"><value>Proč tato úroveň a typ</value></data>
+  <data name="DetailWhy" xml:space="preserve"><value>Jak byl materiál zařazen</value></data>
   <data name="ProfileOffList" xml:space="preserve"><value>mimo seznam</value></data>
   <data name="LevelSourceManual" xml:space="preserve"><value>nastaveno ručně</value></data>
   <data name="LevelSourcePath" xml:space="preserve"><value>podle názvu souboru nebo složky</value></data>
   <data name="LevelSourceText" xml:space="preserve"><value>uvedeno v dokumentu</value></data>
-  <data name="LevelSourceVocabulary" xml:space="preserve"><value>odhad podle slovní zásoby (jistota {0})</value></data>
-  <data name="LevelSourceNone" xml:space="preserve"><value>neznámá — nastavte níže</value></data>
-  <data name="StatsPages" xml:space="preserve"><value>{0} stran</value></data>
-  <data name="StatsWords" xml:space="preserve"><value>{0} slov</value></data>
   <data name="NoTextGoogle" xml:space="preserve"><value>Nativní soubor Google: na tomto počítači je znám jen název a složka. Tlačítko Otevřít ho otevře v prohlížeči.</value></data>
   <data name="NoTextMedia" xml:space="preserve"><value>Obrázek, zvuk nebo video: zařazeno podle názvu a složky.</value></data>
   <data name="NoTextPdf" xml:space="preserve"><value>PDF neobsahuje text (asi sken): zařazeno podle názvu a složky.</value></data>
@@ -121,4 +126,38 @@
   <data name="SettingsAbout" xml:space="preserve"><value>O aplikaci</value></data>
   <data name="SettingsAboutText" xml:space="preserve"><value>Výukové materiály — offline katalog výukových materiálů. Nic se nikam neodesílá: dokumenty se čtou a analyzují na tomto počítači.</value></data>
   <data name="SettingsAttribution" xml:space="preserve"><value>Úrovně slov: CEFR-J Wordlist Version 1.5, Yukio Tono, Tokyo University of Foreign Studies; Octanove Vocabulary Profile C1/C2 1.0 (CC BY-SA 4.0). Čtení PDF: PdfPig (Apache 2.0).</value></data>
+  <data name="SearchHelpTitle" xml:space="preserve"><value>Jak hledat</value></data>
+  <data name="SelectMaterial" xml:space="preserve"><value>Vyberte materiál v seznamu a uvidíte podrobnosti.</value></data>
+  <data name="SectionOverview" xml:space="preserve"><value>Přehled</value></data>
+  <data name="SectionLevel" xml:space="preserve"><value>Úroveň</value></data>
+  <data name="SectionFile" xml:space="preserve"><value>Soubor</value></data>
+  <data name="LevelNameUnknown" xml:space="preserve"><value>Úroveň neznámá</value></data>
+  <data name="LevelSourceEstimate" xml:space="preserve"><value>odhad podle textu</value></data>
+  <data name="LevelWhyManual" xml:space="preserve"><value>Tuto úroveň jste nastavili sami (Moje zařazení).</value></data>
+  <data name="LevelWhyFile" xml:space="preserve"><value>Úroveň je uvedena v názvu souboru „{0}“.</value></data>
+  <data name="LevelWhyFolder" xml:space="preserve"><value>Soubor je ve složce „{0}“, která je pro tuto úroveň.</value></data>
+  <data name="LevelWhyText" xml:space="preserve"><value>Dokument sám uvádí „{0}“.</value></data>
+  <data name="LevelWhyContent" xml:space="preserve"><value>Odhadnuto podle slov a délky vět v textu. Spolehlivost: {0}.</value></data>
+  <data name="LevelWhyNone" xml:space="preserve"><value>Na odhad není dost anglického textu. Úroveň můžete nastavit v části Moje zařazení.</value></data>
+  <data name="ReliabilityHigh" xml:space="preserve"><value>dobrá</value></data>
+  <data name="ReliabilityMedium" xml:space="preserve"><value>střední</value></data>
+  <data name="ReliabilityLow" xml:space="preserve"><value>nízká</value></data>
+  <data name="ContentDifficulty" xml:space="preserve"><value>Obtížnost textu:</value></data>
+  <data name="ContentEasier" xml:space="preserve"><value>Samotný text působí snáz (kolem {0}).</value></data>
+  <data name="ContentHarder" xml:space="preserve"><value>Samotný text působí obtížněji (kolem {0}).</value></data>
+  <data name="NoTypes" xml:space="preserve"><value>Nerozpoznáno</value></data>
+  <data name="NoTopics" xml:space="preserve"><value>Žádné výrazné téma</value></data>
+  <data name="DetailFormat" xml:space="preserve"><value>Formát</value></data>
+  <data name="DetailPages" xml:space="preserve"><value>Stran</value></data>
+  <data name="DetailWords" xml:space="preserve"><value>Slov</value></data>
+  <data name="DetailSize" xml:space="preserve"><value>Velikost</value></data>
+  <data name="DetailModified" xml:space="preserve"><value>Změněno</value></data>
+  <data name="WhyLevel" xml:space="preserve"><value>Úroveň: {0}</value></data>
+  <data name="WhyContent" xml:space="preserve"><value>Skóre textu {0} na stupnici 0 (A1) až 5 (C2); průměrně {1} slov ve větě.</value></data>
+  <data name="WhyTypeManual" xml:space="preserve"><value>{0}: nastaveno ručně</value></data>
+  <data name="WhyTypeName" xml:space="preserve"><value>{0}: v názvu souboru nebo složky</value></data>
+  <data name="WhyTypeText" xml:space="preserve"><value>{0}: podle textu nebo formátu souboru</value></data>
+  <data name="WhyTopicName" xml:space="preserve"><value>{0}: v názvu</value></data>
+  <data name="WhyTopicText" xml:space="preserve"><value>{0}: {1}× v textu ({2})</value></data>
+  <data name="WhyKeywords" xml:space="preserve"><value>Častá slova: {0}</value></data>
 </root>

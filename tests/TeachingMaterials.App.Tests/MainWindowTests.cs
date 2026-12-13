@@ -115,6 +115,40 @@ public sealed class MainWindowTests
     }
 
     [Fact]
+    public Task Detail_panel_explains_and_remembers_sections()
+    {
+        return Ui.RunAsync(async () =>
+        {
+            Loc.Instance.SetCulture(UiLanguage.English);
+            using var materials = new TempFolder();
+            using var data = new TempFolder();
+            FillMaterials(materials);
+            var (vm, window) = Create(data);
+            await vm.OpenRootAsync(materials.Path);
+            await SearchDone(vm);
+
+            vm.SelectedResult = vm.Results.Single(r => r.FileName == "Past simple test.docx");
+            Assert.Contains("B1", vm.Detail.LevelExplanation, StringComparison.Ordinal);
+            Assert.Contains(vm.Detail.TypeChips, c => c.Label == "Test / quiz");
+            Assert.Contains(vm.Detail.TopicChips, c => c.Label == "Past simple");
+            Assert.NotEmpty(vm.Detail.WhyItems);
+            Assert.Contains(vm.SelectedResult.Chips, c => c.Kind == ChipKind.Type);
+
+            Assert.True(vm.Detail.LevelExpanded);
+            vm.Detail.LevelExpanded = false;
+            Assert.Contains("level", vm.Settings.CollapsedSections);
+            vm.SaveNow();
+            window.Close();
+
+            var (again, window2) = Create(data);
+            Assert.False(again.Detail.LevelExpanded);
+            Assert.False(again.Detail.WhyExpanded);
+            Assert.True(again.Detail.OverviewExpanded);
+            window2.Close();
+        });
+    }
+
+    [Fact]
     public Task Screenshots_in_every_theme_and_czech()
     {
         return Ui.RunAsync(async () =>

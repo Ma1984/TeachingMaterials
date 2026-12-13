@@ -14,7 +14,7 @@
     <Product>TeachingMaterials</Product>
     <Copyright>Copyright (c) TeachingMaterials contributors</Copyright>
     <!-- Overridden by the release workflow with the version from the git tag. -->
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <!-- Texts in the neutral .resx files are English; Czech is a satellite resource (*.cs.resx). -->
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>

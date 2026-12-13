@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Not part of the solution: prints the level features of texts for scripts/calibrate-level.py. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TeachingMaterials.Core\TeachingMaterials.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,5 +1,43 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:TeachingMaterials.App.Controls">
+  <!-- Collapsible section of the detail panel (Lightroom-like): a header bar with a chevron, then the content. -->
+  <Style Selector="c|Section">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel>
+          <Border x:Name="PART_Header" Background="{DynamicResource SystemControlBackgroundBaseLowBrush}" Padding="14,7" Cursor="Hand"
+                  BorderBrush="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,Auto">
+              <ContentPresenter Content="{TemplateBinding Header}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+              <Path x:Name="PART_Chevron" Grid.Column="1" Data="M 0 0 L 5 5 L 10 0" StrokeThickness="1.6" Width="10" Height="6"
+                    Stroke="{DynamicResource SystemControlForegroundBaseMediumBrush}" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <ContentPresenter Content="{TemplateBinding Content}" IsVisible="{TemplateBinding IsExpanded}" Padding="14,8,14,14" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="c|Section:not(:expanded) /template/ Path#PART_Chevron">
+    <Setter Property="RenderTransform" Value="rotate(-90deg)" />
+  </Style>
+  <Style Selector="c|Section /template/ Border#PART_Header:pointerover">
+    <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseMediumLowBrush}" />
+  </Style>
+  <Style Selector="c|Section:focus-visible /template/ Border#PART_Header">
+    <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundAccentBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="TextBlock.key">
+    <Setter Property="Margin" Value="0,3,12,1" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+  </Style>
+  <Style Selector="TextBlock.value, SelectableTextBlock.value">
+    <Setter Property="Margin" Value="0,3,0,1" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
   <!-- Small rounded labels: level badges and type/topic chips. -->
   <Style Selector="Border.badge">
     <Setter Property="CornerRadius" Value="4" />
@@ -12,9 +50,10 @@
     <Setter Property="FontSize" Value="12" />
   </Style>
   <Style Selector="Border.chip">
-    <Setter Property="CornerRadius" Value="9" />
-    <Setter Property="Padding" Value="7,1" />
-    <Setter Property="Margin" Value="0,0,4,3" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="8,1,8,2" />
+    <Setter Property="Margin" Value="0,0,4,4" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseLowBrush}" />
   </Style>
   <Style Selector="Border.chip > TextBlock">

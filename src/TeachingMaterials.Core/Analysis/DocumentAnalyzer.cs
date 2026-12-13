@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using System.Text.RegularExpressions;
 using TeachingMaterials.Core.Extraction;
 using TeachingMaterials.Core.Model;
@@ -14,7 +13,7 @@ namespace TeachingMaterials.Core.Analysis;
 public static partial class DocumentAnalyzer
 {
     /// <summary>Raise when the rules change: catalogs then re-analyze their stored texts at the next check.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     /// <summary>Share of the (weighted) known words that must be at or below a level for the text to be that level.</summary>
     internal const double CoverageThreshold = 0.92;
@@ -54,7 +53,7 @@ public static partial class DocumentAnalyzer
         var nameText = Tokenizer.Fold(string.Join(" / ", segments.Select(s => Path.GetFileNameWithoutExtension(s))) + " / " + (extracted.Title ?? "")).Replace('_', ' ');
         var foldedText = Tokenizer.Fold(text);
         DetermineTypes(analysis, kind, nameText, foldedText);
-        DetermineTopics(analysis, nameText, foldedText);
+        DetermineTopics(analysis, segments, extracted.Title, foldedText);
         analysis.Keywords = Keywords(tokens, analysis.Language);
         return analysis;
     }
@@ -63,6 +62,14 @@ public static partial class DocumentAnalyzer
 
     private static void DetermineLevel(DocumentAnalysis analysis, string[] segments, string fileName, string text, List<Token> tokens)
     {
+        // The content estimate is computed anyway: the detail panel shows it next to a level from the name.
+        if (analysis.Language is null or "en" && ContentLevel.Estimate(tokens, analysis.AverageSentenceLength) is { } estimate)
+        {
+            analysis.ContentLevel = estimate.Level;
+            analysis.ContentScore = Math.Round(estimate.Score, 2);
+            analysis.LevelProfile = [.. estimate.Features.Profile.Select(p => Math.Round(p, 4))];
+        }
+
         // 1. The name: the file name first, then the nearest folder up.
         var names = new List<string> { fileName };
         names.AddRange(segments.Reverse().Skip(1));
@@ -74,21 +81,11 @@ public static partial class DocumentAnalyzer
                 analysis.LevelMax = marker.Max;
                 analysis.LevelSource = LevelSource.Path;
                 analysis.LevelConfidence = 0.95;
+                analysis.LevelMarker = marker.Evidence;
+                analysis.LevelMarkerIn = name;
                 analysis.Evidence.Add($"level from name \"{name}\" ({marker.Evidence})");
-                break;
+                return;
             }
-        }
-
-        // The vocabulary profile is computed anyway: it is shown in the detail panel.
-        var estimate = analysis.Language is null or "en" ? EstimateFromVocabulary(tokens, analysis.AverageSentenceLength) : null;
-        if (estimate is not null)
-        {
-            analysis.LevelProfile = estimate.Value.Profile;
-        }
-
-        if (analysis.LevelSource == LevelSource.Path)
-        {
-            return;
         }
 
         // 2. The text says it.
@@ -98,101 +95,26 @@ public static partial class DocumentAnalyzer
             analysis.LevelMax = stated.Max;
             analysis.LevelSource = LevelSource.Text;
             analysis.LevelConfidence = 0.85;
+            analysis.LevelMarker = stated.Evidence;
             analysis.Evidence.Add($"level stated in the text ({stated.Evidence})");
             return;
         }
 
-        // 3. Estimated from the words.
-        if (estimate is { } e)
+        // 3. Estimated from the content.
+        if (analysis.ContentLevel is { } level && ContentLevel.Estimate(tokens, analysis.AverageSentenceLength) is { } e)
         {
-            analysis.Level = e.Level;
+            analysis.Level = level;
             analysis.LevelSource = LevelSource.Vocabulary;
             analysis.LevelConfidence = e.Confidence;
-            analysis.Evidence.Add(e.Evidence);
-        }
-    }
-
-    internal readonly record struct Estimate(CefrLevel Level, double Confidence, double[] Profile, string Evidence);
-
-    /// <summary>
-    /// The lowest level whose words cover <see cref="CoverageThreshold"/> of the text's content words. Each distinct
-    /// word counts with the square root of its frequency, so a topic word repeated twenty times does not decide.
-    /// Long sentences raise the result by one level.
-    /// </summary>
-    internal static Estimate? EstimateFromVocabulary(IReadOnlyList<Token> tokens, double averageSentenceLength)
-    {
-        var words = CefrWordList.English;
-        var counts = new Dictionary<string, (int Count, CefrLevel? Level)>(StringComparer.Ordinal);
-        foreach (var token in tokens)
-        {
-            var w = token.Lower;
-            if (w.Length <= 2 || EnglishFunctionWords.Contains(w))
+            // Right between two levels: show both (A2–B1).
+            if (ContentLevel.Range(e.Score) is { } range)
             {
-                continue;
+                analysis.Level = range.Low;
+                analysis.LevelMax = range.High;
             }
 
-            var wordLevel = words.LevelOf(w);
-            if (wordLevel is null && token.CapitalizedMidSentence)
-            {
-                // Names of people and places are not vocabulary.
-                continue;
-            }
-
-            counts[w] = counts.TryGetValue(w, out var c) ? (c.Count + 1, c.Level) : (1, wordLevel);
+            analysis.Evidence.Add(string.Create(CultureInfo.InvariantCulture, $"estimated from content: score {e.Score:0.00} ({e.Features.KnownWords} listed words, {e.Features.SentenceLength:0.#} words/sentence, {e.Features.Profile[6]:P0} unlisted)"));
         }
-
-        var profile = new double[7];
-        foreach (var (count, wordLevel) in counts.Values)
-        {
-            profile[wordLevel is { } l ? (int)l : 6] += Math.Sqrt(count);
-        }
-
-        var total = profile.Sum();
-        var known = total - profile[6];
-        var knownTokens = counts.Values.Where(v => v.Level is not null).Sum(v => v.Count);
-        if (knownTokens < MinWordsForEstimate || known <= 0)
-        {
-            return null;
-        }
-
-        // Mostly words that are not in the word list: not an English text after all (or OCR noise).
-        if (profile[6] / total > 0.5)
-        {
-            return null;
-        }
-
-        for (var i = 0; i < 7; i++)
-        {
-            profile[i] = Math.Round(profile[i] / total, 4);
-        }
-
-        var cumulative = 0.0;
-        var level = CefrLevel.C2;
-        var knownShare = known / total;
-        for (var i = 0; i < 6; i++)
-        {
-            cumulative += profile[i] / knownShare;
-            if (cumulative >= CoverageThreshold)
-            {
-                level = (CefrLevel)i;
-                break;
-            }
-        }
-
-        var evidence = new StringBuilder().Append(CultureInfo.InvariantCulture, $"estimated from {knownTokens} known words");
-        if (averageSentenceLength >= 22 && level < CefrLevel.C1)
-        {
-            level++;
-            evidence.Append(CultureInfo.InvariantCulture, $", long sentences ({averageSentenceLength:0.#} words)");
-        }
-        else if (averageSentenceLength is > 0 and < 7 && level is CefrLevel.B2 or CefrLevel.C1 && knownTokens < 150)
-        {
-            level--;
-            evidence.Append(CultureInfo.InvariantCulture, $", short sentences ({averageSentenceLength:0.#} words)");
-        }
-
-        var confidence = Math.Round(Math.Min(0.75, 0.3 + (knownTokens / 1000.0)), 2);
-        return new Estimate(level, confidence, profile, evidence.ToString());
     }
 
     // ---- Types ------------------------------------------------------------------------------------------------
@@ -206,7 +128,7 @@ public static partial class DocumentAnalyzer
             if (hits > 0)
             {
                 scores[type] = scores.GetValueOrDefault(type) + 10;
-                analysis.Evidence.Add($"{type}: in the name");
+                analysis.TypesFromName.Add(type);
             }
         }
 
@@ -246,15 +168,23 @@ public static partial class DocumentAnalyzer
 
     // ---- Topics -----------------------------------------------------------------------------------------------
 
-    private static void DetermineTopics(DocumentAnalysis analysis, string nameText, string foldedText)
+    private static void DetermineTopics(DocumentAnalysis analysis, string[] segments, string? title, string foldedText)
     {
-        var found = new List<(string Id, double Score)>();
+        // Grammar points and exams may be named anywhere up the path ("Grammar/Present perfect/…"). Vocabulary themes
+        // only count in the file's own name, its folder and its title: a folder "Transport" three levels up says
+        // little about a worksheet deep inside it.
+        var names = segments.Select(s => Path.GetFileNameWithoutExtension(s)).ToList();
+        var fullName = Fold(string.Join(" / ", names) + " / " + title);
+        var nearName = Fold(string.Join(" / ", names.TakeLast(2)) + " / " + title);
+        var lines = foldedText.Split('\n');
+        var hits = new List<TopicHit>();
         var words = Math.Max(1, analysis.WordCount);
         foreach (var topic in Topics.All)
         {
+            var nameText = topic.NamePattern ? fullName : nearName;
             if (topic.Pattern.IsMatch(nameText))
             {
-                found.Add((topic.Id, 100));
+                hits.Add(new TopicHit { Id = topic.Id, FromName = true, Score = 1000 });
                 continue;
             }
 
@@ -269,27 +199,91 @@ public static partial class DocumentAnalyzer
                 continue;
             }
 
+            var distinct = matches.Select(m => m.Value).Distinct(StringComparer.Ordinal).ToList();
             if (topic.NamePattern)
             {
-                // Exam acronyms in running text ("pet") are too ambiguous; grammar names are fine.
+                // Exam acronyms in running text ("pet") are too ambiguous; grammar names count when the text names
+                // them twice or in its heading ("Present perfect – exercises").
                 if (topic.Category == TopicCategory.Exam && matches.All(m => m.Value.Length <= 3))
                 {
                     continue;
                 }
 
-                found.Add((topic.Id, 10 + matches.Count));
+                if (matches.Count >= 2 || matches[0].Index < 300)
+                {
+                    hits.Add(new TopicHit { Id = topic.Id, Count = matches.Count, Words = [.. distinct.Take(3)], Score = 20 + matches.Count });
+                }
+
                 continue;
             }
 
-            var distinct = matches.Select(m => m.Value).Distinct(StringComparer.Ordinal).Count();
-            // Word sets need several different words, and enough of them for the length of the text.
-            if (distinct >= 4 && matches.Count >= Math.Max(5, words / 150.0))
+            // Word sets: several different words, dense enough for the length of the text, and spread over the
+            // text, so that one sentence about buses does not make a worksheet "Transport".
+            var density = (double)matches.Count / words;
+            var spread = SpreadOver(lines, matches);
+            if (distinct.Count >= 4 && matches.Count >= Math.Max(5, words * MinTopicDensity) && spread >= 3)
             {
-                found.Add((topic.Id, distinct + (matches.Count / 4.0)));
+                hits.Add(new TopicHit
+                {
+                    Id = topic.Id,
+                    Count = matches.Count,
+                    Words = [.. distinct.Take(6)],
+                    Score = (density * 100) + distinct.Count,
+                });
             }
         }
 
-        analysis.Topics = [.. found.OrderByDescending(f => f.Score).Take(6).Select(f => f.Id)];
+        // Keep what is clearly about the document: named topics, plus text topics close to the strongest one.
+        var best = hits.Where(h => !h.FromName).Select(h => h.Score).DefaultIfEmpty(0).Max();
+        var kept = hits
+            .Where(h => h.FromName || h.Score >= best * 0.35)
+            .OrderByDescending(h => h.Score)
+            .Take(MaxTopics)
+            .ToList();
+        analysis.TopicHits = kept;
+        analysis.Topics = [.. kept.Select(h => h.Id)];
+    }
+
+    private const double MinTopicDensity = 0.02;
+    private const int MaxTopics = 4;
+
+    private static string Fold(string name)
+    {
+        return Tokenizer.Fold(name).Replace('_', ' ');
+    }
+
+    /// <summary>How many different lines (paragraphs, cells, sentences of a list) the matches fall on.</summary>
+    private static int SpreadOver(string[] lines, MatchCollection matches)
+    {
+        var starts = new int[lines.Length];
+        var position = 0;
+        for (var i = 0; i < lines.Length; i++)
+        {
+            starts[i] = position;
+            position += lines[i].Length + 1;
+        }
+
+        var seen = new HashSet<int>();
+        foreach (Match match in matches)
+        {
+            var index = Array.BinarySearch(starts, match.Index);
+            seen.Add(index >= 0 ? index : ~index - 1);
+        }
+
+        // One long paragraph (PDF without line breaks): count sentences instead.
+        if (seen.Count < 3 && lines.Length <= 3)
+        {
+            var sentences = new HashSet<int>();
+            var text = string.Join('\n', lines);
+            foreach (Match match in matches)
+            {
+                sentences.Add(text.AsSpan(0, match.Index).Count('.') + text.AsSpan(0, match.Index).Count('?') + text.AsSpan(0, match.Index).Count('!'));
+            }
+
+            return sentences.Count;
+        }
+
+        return seen.Count;
     }
 
     // ---- Keywords, title, excerpt -----------------------------------------------------------------------------

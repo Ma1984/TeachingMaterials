@@ -65,33 +65,33 @@ public static class Topics
         animals|Vocabulary|Animals|Zvířata|W|animals?|dog|cat|horse|cow|pig|sheep|rabbit|lion|tiger|elephant|monkey|bird|fish|mouse|bear|giraffe|zebra|snake|frog|duck|chicken|wolf|fox|zoo|pets?|farm animals
         food|Vocabulary|Food & drink|Jídlo a pití|W|food|apples?|bread|cheese|milk|meat|vegetables?|fruits?|bananas?|carrots?|potato(?:es)?|rice|pasta|soup|sandwich|breakfast|lunch|dinner|restaurant|menu|recipe|cook|drinks?|juice|tea|coffee|eggs?|cake|chocolate|pizza
         family|Vocabulary|Family|Rodina|W|family|mother|father|mum|dad|sister|brother|grandma|grandmother|grandfather|grandpa|aunt|uncle|cousin|parents|daughter|son|wife|husband|baby|family tree
-        body|Vocabulary|Body & health|Tělo a zdraví|W|body|head|shoulders?|knees?|toes|arms?|legs?|hands?|feet|eyes|ears|nose|mouth|teeth|hair|doctor|illness|ill|sick|headache|hospital|medicine|healthy|health
+        body|Vocabulary|Body & health|Tělo a zdraví|W|parts of the body|body parts|shoulders?|knees?|toes|fingers?|elbows?|stomach|nose|ears|illness|sick|headache|toothache|stomachache|sore throat|a cold|hospital|medicine|healthy|health|dentist
         clothes|Vocabulary|Clothes & fashion|Oblečení a móda|W|clothes|clothing|shirt|t-shirt|trousers|jeans|dress|skirt|jacket|coat|shoes|boots|hat|scarf|socks|sweater|jumper|fashion|wear
-        house|Vocabulary|House & home|Dům a domov|W|house|home|kitchen|bedroom|bathroom|living room|garden|furniture|sofa|table|chair|bed|wardrobe|fridge|cooker|flat|apartment|rooms?
+        house|Vocabulary|House & home|Dům a domov|W|my house|my home|kitchen|bedroom|bathroom|living room|dining room|garden|furniture|sofa|armchair|wardrobe|fridge|cooker|cupboard|flat|apartment|rooms|garage|upstairs|downstairs
         school|Vocabulary|School & education|Škola a vzdělávání|W|school|education|education system|teachers?|pupils?|students?|classroom|lessons?|subjects?|timetable|homework|exams?|university|college|grades?|marks|maths|history|geography|science|uniform|headteacher|curriculum
-        jobs|Vocabulary|Jobs & work|Povolání a práce|W|jobs?|work|occupations?|professions?|doctor|nurse|teacher|police ?officer|firefighter|engineer|farmer|waiter|shop assistant|office|salary|interview|career|employer|employee|cv|resume
-        free-time|Vocabulary|Hobbies & free time|Koníčky a volný čas|W|hobbies|hobby|free time|leisure|playing|swimming|dancing|painting|cinema|films?|movies?|music|computer games|video games|collecting|camping
-        sport|Vocabulary|Sport|Sport|W|sports?|football|tennis|basketball|volleyball|hockey|skiing|running|athletics|olympic|team|match|player|coach|stadium|referee|goal
-        weather|Vocabulary|Weather & seasons|Počasí a roční období|W|weather|sunny|rainy|raining|cloudy|windy|snowy|snowing|foggy|storm|temperature|forecast|seasons?|spring|summer|autumn|winter|cold|hot|warm
+        jobs|Vocabulary|Jobs & work|Povolání a práce|W|jobs?|occupations?|professions?|nurse|police ?officer|firefighter|engineer|farmer|waiter|waitress|shop assistant|hairdresser|mechanic|vet|pilot|salary|job interview|career|employer|employee|cv|resume|part-time job
+        free-time|Vocabulary|Hobbies & free time|Koníčky a volný čas|W|hobbies|hobby|free time|leisure|free-time activities|hobbies and interests|dancing|painting|cinema|go to the cinema|listen to music|computer games|play the guitar|play the piano|computer games|video games|collecting|camping
+        sport|Vocabulary|Sport|Sport|W|sports?|football|tennis|basketball|volleyball|hockey|skiing|athletics|olympics?|stadium|referee|swimming pool|cycling|gymnastics|badminton|rugby|baseball|ice skating|snowboarding
+        weather|Vocabulary|Weather & seasons|Počasí a roční období|W|weather|sunny|rainy|raining|cloudy|windy|snowy|snowing|foggy|stormy|thunderstorm|temperature|forecast|seasons|degrees|lightning
         travel|Vocabulary|Travel & holidays|Cestování a prázdniny|W|travel|travelling|holidays?|vacation|trip|journey|airport|plane|flight|train|station|tickets?|hotel|passport|luggage|suitcase|tourists?|sightseeing|beach|abroad
-        transport|Vocabulary|Transport|Doprava|W|transport|bus|car|bike|bicycle|train|plane|taxi|tram|underground|metro|traffic|ticket|driver|road
-        town|Vocabulary|Town & directions|Město a orientace|W|town|city|village|street|directions|turn left|turn right|go straight|next to|opposite|between|museum|library|post office|bank|supermarket|cinema|park|hospital|map
-        shopping|Vocabulary|Shopping & money|Nakupování a peníze|W|shopping|shop|shops|buy|price|cost|money|pounds?|dollars?|euros?|cash|credit card|customer|sale|receipt|how much
-        daily-routine|Vocabulary|Daily routine|Denní režim|W|daily routine|routine|get up|wake up|have breakfast|go to school|go to work|have lunch|go to bed|brush (?:my|your|his|her) teeth|every day|o'clock|half past|quarter past
-        time-dates|Vocabulary|Time, days & dates|Čas, dny a data|W|what time|o'clock|half past|quarter to|days of the week|monday|tuesday|wednesday|thursday|friday|saturday|sunday|months|january|february|march|april|june|july|august|september|october|november|december|calendar|birthday
-        numbers|Vocabulary|Numbers|Čísla|W|numbers|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|hundred|thousand|count
-        colours|Vocabulary|Colours|Barvy|W|colou?rs?|red|blue|green|yellow|orange|purple|pink|brown|black|white|grey|gray
-        feelings|Vocabulary|Feelings & personality|Pocity a povaha|W|feelings?|emotions?|happy|sad|angry|scared|afraid|bored|excited|tired|nervous|worried|surprised|personality|character|friendly|shy|lazy|kind|honest
+        transport|Vocabulary|Transport|Doprava|W|transport|means of transport|bus|buses|bike|bicycle|plane|taxi|tram|underground|metro|traffic|motorbike|ferry|helicopter|by car|by bus|by train|by bike|on foot|bus stop|railway|driver
+        town|Vocabulary|Town & directions|Město a orientace|W|in town|my town|directions|turn left|turn right|go straight on|go straight ahead|crossroads|traffic lights|post office|museum|library|town hall|chemist'?s|bakery|supermarket|corner of
+        shopping|Vocabulary|Shopping & money|Nakupování a peníze|W|shopping|shop assistant|price|prices|money|pounds|dollars|euros|cash|credit card|customer|on sale|receipt|how much is|how much are|change|discount|shopping list|size
+        daily-routine|Vocabulary|Daily routine|Denní režim|W|daily routine|routines?|get up|gets up|wake up|wakes up|have breakfast|has breakfast|go to bed|goes to bed|brush (?:my|your|his|her) teeth|get dressed|gets dressed
+        time-dates|Vocabulary|Time, days & dates|Čas, dny a data|W|what time|o'clock|half past|quarter to|quarter past|days of the week|months of the year|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|april|june|july|august|september|october|november|december|calendar|dates
+        numbers|Vocabulary|Numbers|Čísla|W|numbers|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|count to|first, second|ordinal numbers
+        colours|Vocabulary|Colours|Barvy|W|colou?rs|red|blue|green|yellow|orange|purple|pink|brown|black|white|grey|gray
+        feelings|Vocabulary|Feelings & personality|Pocity a povaha|W|feelings|emotions?|sad|angry|scared|afraid|bored|excited|nervous|worried|surprised|embarrassed|jealous|personality|character traits|shy|lazy|honest|generous|selfish|confident
         environment|Vocabulary|Environment & nature|Životní prostředí a příroda|W|environment|pollution|recycling|recycle|climate change|global warming|nature|planet|earth|plastic|rubbish|waste|energy|forest|ocean|endangered|protect
-        technology|Vocabulary|Technology & media|Technologie a média|W|technology|computer|internet|smartphone|mobile phone|social media|app|apps|online|website|email|television|tv|newspaper|media|digital|artificial intelligence|robot
-        countries|Vocabulary|Countries & cultures|Země a kultury|W|countries|country|nationalit(?:y|ies)|culture|cultures|england|britain|united kingdom|uk|usa|america|australia|canada|ireland|scotland|london|new york|czech republic|traditions?|customs
+        technology|Vocabulary|Technology & media|Technologie a média|W|technology|computers?|internet|smartphones?|mobile phones?|social media|apps|online|websites?|gadgets?|digital|artificial intelligence|robots?|devices?|screen time
+        countries|Vocabulary|Countries & cultures|Země a kultury|W|countries|nationalit(?:y|ies)|cultures|england|britain|united kingdom|usa|america|australia|canada|ireland|scotland|wales|london|new york|czech republic|traditions|customs|national
         people-description|Vocabulary|Describing people|Popis osob|W|describe (?:a person|people|your friend)|appearance|tall|short|slim|curly|straight hair|blonde|beard|glasses|good-looking|looks like
         crime|Vocabulary|Crime & law|Kriminalita a právo|W|crime|criminal|police|thief|robbery|steal|prison|judge|court|law|guilty|arrest|detective|murder
-        christmas|Occasion|Christmas|Vánoce|W|christmas|xmas|santa|reindeer|snowman|presents?|carol|advent|christmas tree|stocking|elf|elves
-        halloween|Occasion|Halloween|Halloween|W|halloween|pumpkin|witch|ghost|costume|trick or treat|skeleton|spooky|bat|vampire|monster
+        christmas|Occasion|Christmas|Vánoce|W|christmas|xmas|santa|reindeer|snowman|carols?|advent|christmas tree|stockings?|elves|mistletoe
+        halloween|Occasion|Halloween|Halloween|W|halloween|pumpkins?|witch(?:es)?|ghosts?|costumes?|trick or treat|skeletons?|spooky|vampires?|jack-o'-lantern
         easter|Occasion|Easter|Velikonoce|W|easter|easter eggs?|bunny|chick|egg hunt
-        valentine|Occasion|Valentine's Day|Valentýn|W|valentine|valentine's day|love|heart|romantic
-        thanksgiving|Occasion|Thanksgiving|Den díkůvzdání|W|thanksgiving|turkey|pilgrims
+        valentine|Occasion|Valentine's Day|Valentýn|W|valentine|valentine's day|valentines|cupid|roses
+        thanksgiving|Occasion|Thanksgiving|Den díkůvzdání|W|thanksgiving|pilgrims|mayflower
         cambridge-yle|Exam|Cambridge Young Learners|Cambridge Young Learners|G|starters|movers|flyers|young learners|yle
         cambridge-ket|Exam|Cambridge A2 Key (KET)|Cambridge A2 Key (KET)|G|ket|a2 key|key english test|key for schools
         cambridge-pet|Exam|Cambridge B1 Preliminary (PET)|Cambridge B1 Preliminary (PET)|G|pet|b1 preliminary|preliminary english test|preliminary for schools
