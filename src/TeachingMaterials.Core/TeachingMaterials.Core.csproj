@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>TeachingMaterials.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PdfPig" />
+  </ItemGroup>
+
+  <!-- CEFR word lists (see THIRD-PARTY-NOTICES.md): CEFR-J Vocabulary Profile 1.5 and Octanove C1/C2 1.0. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Analysis\Data\*.csv" LogicalName="TeachingMaterials.Data.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TeachingMaterials.Core.Tests" />
+  </ItemGroup>
+
+</Project>
