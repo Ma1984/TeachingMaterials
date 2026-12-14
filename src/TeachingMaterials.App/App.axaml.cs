@@ -21,7 +21,11 @@ public sealed class App : Application
             var viewModel = new MainWindowViewModel(ui: window);
             window.DataContext = viewModel;
             desktop.MainWindow = window;
-            window.Opened += (_, _) => _ = viewModel.StartAsync();
+            window.Opened += async (_, _) =>
+            {
+                await viewModel.StartAsync().ConfigureAwait(true);
+                viewModel.EnableAutoCheck();
+            };
             desktop.ShutdownRequested += (_, _) => viewModel.SaveNow();
         }
 

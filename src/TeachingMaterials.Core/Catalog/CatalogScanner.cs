@@ -205,6 +205,7 @@ public static class CatalogScanner
 
         catalog.Entries.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.RelativePath, b.RelativePath));
         catalog.CheckedUtc = now;
+        FolderRules.Apply(catalog);
         progress?.Report(new ScanProgress(ScanPhase.Done, work.Count, work.Count, null));
         return new ScanResult
         {

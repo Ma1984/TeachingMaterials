@@ -24,7 +24,7 @@ public sealed partial class MainWindow : Window, IUiServices
 
     private MainWindowViewModel? ViewModel => DataContext as MainWindowViewModel;
 
-    public async Task<string?> PickFolderAsync(string? startFolder)
+    public async Task<string?> PickFolderAsync(string? startFolder, string? title = null)
     {
         IStorageFolder? start = null;
         if (!string.IsNullOrWhiteSpace(startFolder) && Directory.Exists(startFolder))
@@ -34,7 +34,7 @@ public sealed partial class MainWindow : Window, IUiServices
 
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = Localization.Loc.Instance["ChooseFolder"],
+            Title = title ?? Localization.Loc.Instance["ChooseFolder"],
             AllowMultiple = false,
             SuggestedStartLocation = start,
         }).ConfigureAwait(true);

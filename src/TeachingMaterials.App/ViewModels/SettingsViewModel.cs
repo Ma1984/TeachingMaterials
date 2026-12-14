@@ -19,6 +19,17 @@ public sealed partial class SettingsViewModel : ObservableObject
         SelectedLanguage = Languages.First(l => l.Value == main.Settings.Language);
         SelectedTheme = Themes.First(t => t.Value == main.Settings.Theme);
         IncludeMedia = main.Settings.IncludeMedia;
+        AutoCheck = main.Settings.AutoCheck;
+    }
+
+    [ObservableProperty]
+    public partial bool AutoCheck { get; set; }
+
+    partial void OnAutoCheckChanged(bool value)
+    {
+        _main.Settings.AutoCheck = value;
+        _main.SaveSettings();
+        _main.RestartWatcher();
     }
 
     public IReadOnlyList<LocalizedOption<AppLanguage>> Languages { get; }

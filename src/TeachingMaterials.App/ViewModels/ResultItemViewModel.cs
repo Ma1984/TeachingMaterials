@@ -3,14 +3,60 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using TeachingMaterials.App.Localization;
 using TeachingMaterials.App.Theming;
 using TeachingMaterials.Core.Analysis;
+using TeachingMaterials.Core.Catalog;
 using TeachingMaterials.Core.Model;
 
 namespace TeachingMaterials.App.ViewModels;
 
 /// <summary>A row of the result list.</summary>
-public sealed class ResultItemViewModel(CatalogEntry entry) : ObservableObject
+public sealed partial class ResultItemViewModel(CatalogEntry entry, CatalogRelations? relations = null) : ObservableObject
 {
     public CatalogEntry Entry { get; } = entry;
+
+    /// <summary>Picked for the next lesson (in the basket).</summary>
+    [ObservableProperty]
+    public partial bool IsInBasket { get; set; }
+
+    public bool IsFavorite => Entry.Edits.Favorite;
+
+    /// <summary>Small notes after the chips: "+ answer key", "3 versions", "copy".</summary>
+    public IReadOnlyList<string> Badges
+    {
+        get
+        {
+            var badges = new List<string>();
+            if (relations?.AnswerKeyFor(Entry) is not null)
+            {
+                badges.Add(Loc.Instance["BadgeHasKey"]);
+            }
+
+            if (relations?.MaterialForKey(Entry) is not null || CatalogRelations.IsAnswerKey(Entry))
+            {
+                badges.Add(Loc.Instance["BadgeIsKey"]);
+            }
+
+            if (relations?.VersionsOf(Entry).Count is > 0 and var versions)
+            {
+                badges.Add(Loc.Format("BadgeVersions", versions + 1));
+            }
+
+            if (relations?.CopiesOf(Entry).Count is > 0 and var copies)
+            {
+                badges.Add(Loc.Format("BadgeCopies", copies));
+            }
+
+            if (Entry.Edits.Rating > 0)
+            {
+                badges.Add(new string('★', Entry.Edits.Rating));
+            }
+
+            return badges;
+        }
+    }
+
+    public string BadgesText => string.Join("   ", Badges);
+
+    public bool HasBadges => Badges.Count > 0;
 
     public string FileName => Entry.FileName;
 
@@ -54,7 +100,7 @@ public sealed class ResultItemViewModel(CatalogEntry entry) : ObservableObject
                 return Loc.Instance["LevelNameUnknown"];
             }
 
-            var source = Entry.Edits.Level is not null ? "LevelSourceManual" : Entry.Analysis?.LevelSource switch
+            var source = Entry.LevelOrigin == LevelOrigin.Manual ? "LevelSourceManual" : Entry.LevelOrigin == LevelOrigin.FolderRule ? "LevelSourceRule" : Entry.Analysis?.LevelSource switch
             {
                 LevelSource.Path => "LevelSourcePath",
                 LevelSource.Text => "LevelSourceText",

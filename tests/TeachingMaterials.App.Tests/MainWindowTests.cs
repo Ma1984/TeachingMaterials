@@ -149,6 +149,162 @@ public sealed class MainWindowTests
     }
 
     [Fact]
+    public Task Basket_sets_favourites_and_copy()
+    {
+        return Ui.RunAsync(async () =>
+        {
+            Loc.Instance.SetCulture(UiLanguage.English);
+            using var materials = new TempFolder();
+            using var data = new TempFolder();
+            using var target = new TempFolder();
+            FillMaterials(materials);
+            var (vm, window) = Create(data);
+            await vm.OpenRootAsync(materials.Path);
+            await SearchDone(vm);
+
+            var test = vm.Results.Single(r => r.FileName == "Past simple test.docx");
+            var bingo = vm.Results.Single(r => r.FileName == "Animals bingo.pptx");
+            vm.ToggleBasketRowCommand.Execute(test);
+            vm.ToggleBasketRowCommand.Execute(bingo);
+            Assert.True(test.IsInBasket);
+            Assert.Equal(2, vm.Basket.Count);
+            Assert.Equal("For the lesson (2)", vm.BasketButtonText);
+
+            var copied = vm.CopyBasketTo(target.Path);
+            Assert.Equal(2, copied!.Copied);
+            Assert.True(File.Exists(Path.Combine(target.Path, "Animals bingo.pptx")));
+
+            vm.NewSetName = "7.A Monday";
+            vm.SaveBasketAsSetCommand.Execute(null);
+            vm.ClearBasketCommand.Execute(null);
+            Assert.Empty(vm.Basket);
+            Assert.False(test.IsInBasket);
+            vm.LoadSetCommand.Execute(vm.LessonSets.Single());
+            Assert.Equal(2, vm.Basket.Count);
+
+            vm.ToggleFavoriteCommand.Execute(bingo);
+            vm.FavoritesOnly = true;
+            await SearchDone(vm);
+            Assert.Equal(["Animals bingo.pptx"], vm.Results.Select(r => r.FileName));
+            Screenshots.Save(window, "favourites.png");
+            vm.SaveNow();
+            window.Close();
+
+            var (again, window2) = Create(data);
+            await again.OpenRootAsync(materials.Path);
+            await SearchDone(again);
+            Assert.Equal(2, again.Basket.Count);
+            Assert.Single(again.LessonSets);
+            Assert.True(again.Results.Single(r => r.FileName == "Animals bingo.pptx").IsFavorite);
+            window2.Close();
+        });
+    }
+
+    [Fact]
+    public Task Folder_rule_from_corrections_and_reveal()
+    {
+        return Ui.RunAsync(async () =>
+        {
+            Loc.Instance.SetCulture(UiLanguage.English);
+            using var materials = new TempFolder();
+            using var data = new TempFolder();
+            materials.File("Year 7/a.txt", Samples.C1);
+            materials.File("Year 7/b.txt", Samples.B2);
+            materials.File("Year 7/c.txt", Samples.B1Article);
+            materials.File("Other/d.txt", Samples.A1);
+            var (vm, window) = Create(data);
+            await vm.OpenRootAsync(materials.Path);
+            await SearchDone(vm);
+
+            vm.SelectedResult = vm.Results.Single(r => r.FileName == "a.txt");
+            vm.Detail.SelectedLevel = vm.Detail.LevelChoices.Single(c => c.Level == CefrLevel.A2);
+            Assert.False(vm.Detail.HasSuggestion);
+            vm.SelectedResult = vm.Results.Single(r => r.FileName == "b.txt");
+            vm.Detail.SelectedLevel = vm.Detail.LevelChoices.Single(c => c.Level == CefrLevel.A2);
+            Assert.True(vm.Detail.HasSuggestion);
+            Assert.Contains("Year 7", vm.Detail.SuggestionText, StringComparison.Ordinal);
+
+            vm.Detail.AcceptSuggestionCommand.Execute(null);
+            await SearchDone(vm);
+            var c = vm.Results.Single(r => r.FileName == "c.txt");
+            Assert.Equal("A2", c.LevelText);
+            Assert.Equal(LevelOrigin.FolderRule, c.Entry.LevelOrigin);
+
+            // Reveal a file hidden by the filters: the filters are cleared and it is selected.
+            vm.SearchText = "nothing-matches-this";
+            vm.Refresh();
+            await SearchDone(vm);
+            Assert.True(vm.HasNoResults);
+            vm.Reveal(c.Entry);
+            await SearchDone(vm);
+            Assert.Equal("c.txt", vm.SelectedResult?.FileName);
+            window.Close();
+        });
+    }
+
+    [Fact]
+    public Task Edits_made_during_a_check_are_kept()
+    {
+        return Ui.RunAsync(async () =>
+        {
+            using var materials = new TempFolder();
+            using var data = new TempFolder();
+            FillMaterials(materials);
+            var (vm, window) = Create(data);
+            await vm.OpenRootAsync(materials.Path);
+            await SearchDone(vm);
+            var row = vm.Results.Single(r => r.FileName == "Animals bingo.pptx");
+            materials.File("English/new.txt", Samples.A1);
+
+            var check = vm.CheckAsync(quiet: true);
+            vm.ToggleFavoriteCommand.Execute(row);
+            vm.ToggleBasketRowCommand.Execute(row);
+            await check;
+            await SearchDone(vm);
+
+            var after = vm.Results.Single(r => r.FileName == "Animals bingo.pptx");
+            Assert.True(after.Entry.Edits.Favorite);
+            Assert.True(after.IsInBasket);
+            Assert.Contains(vm.Results, r => r.FileName == "new.txt");
+            window.Close();
+        });
+    }
+
+    [Fact]
+    public Task Detail_shows_key_versions_and_similar()
+    {
+        return Ui.RunAsync(async () =>
+        {
+            Loc.Instance.SetCulture(UiLanguage.English);
+            using var materials = new TempFolder();
+            using var data = new TempFolder();
+            string[] test = ["Past simple test", "Name: ________", "1. I ________ (visit) my grandma yesterday.", "2. We ________ (go) to the cinema last weekend.",
+                "3. She ________ (not watch) TV last night.", "4. They ________ (buy) a new car two years ago.", "Total: __/10"];
+            materials.Docx("English/B1/Grammar/Past simple test.docx", test);
+            materials.Docx("English/B1/Grammar/Past simple test v2.docx", [.. test, "5. He ________ (play) football last Saturday."]);
+            materials.Docx("English/B1/Grammar/Past simple test - key.docx", ["Key", "1 visited 2 went 3 didn't watch 4 bought"]);
+            materials.Docx("English/B1/Games/Past simple board game.docx", ["Board game", "Roll the dice and say what you did yesterday."]);
+            materials.Docx("English/B1/Reading/Holidays.docx", Samples.A2Story.Split('\n'));
+            var (vm, window) = Create(data);
+            await vm.OpenRootAsync(materials.Path);
+            await SearchDone(vm);
+
+            var row = vm.Results.Single(r => r.FileName == "Past simple test.docx");
+            Assert.Contains("+ answer key", row.Badges);
+            vm.SelectedResult = row;
+            vm.ToggleFavoriteCommand.Execute(row);
+            vm.Detail.Stars[3].SetCommand.Execute(null);
+            Assert.Contains(vm.Detail.Related, r => r.Entry.FileName == "Past simple test - key.docx");
+            Assert.Contains(vm.Detail.Related, r => r.Entry.FileName == "Past simple test v2.docx");
+            Assert.Contains(vm.Detail.Similar, r => r.Entry.FileName == "Past simple board game.docx");
+            Assert.Equal(4, row.Entry.Edits.Rating);
+            Dispatcher.UIThread.RunJobs();
+            Screenshots.Save(window, "detail-related.png");
+            window.Close();
+        });
+    }
+
+    [Fact]
     public Task Screenshots_in_every_theme_and_czech()
     {
         return Ui.RunAsync(async () =>

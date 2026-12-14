@@ -32,6 +32,10 @@ public sealed class SavedSearch
     public List<string> Kinds { get; set; } = [];
 
     public List<string> Tags { get; set; } = [];
+
+    public List<string> Exercises { get; set; } = [];
+
+    public bool FavoritesOnly { get; set; }
 }
 
 public sealed class AppSettings
@@ -45,6 +49,9 @@ public sealed class AppSettings
 
     /// <summary>Also catalog pictures, audio and video (by name and folder).</summary>
     public bool IncludeMedia { get; set; } = true;
+
+    /// <summary>Check the folder by itself: when files change and every few minutes.</summary>
+    public bool AutoCheck { get; set; } = true;
 
     public List<SavedSearch> SavedSearches { get; set; } = [];
 

@@ -12,6 +12,13 @@ public enum EntryStatus
     Error,
 }
 
+public enum LevelOrigin
+{
+    Analysis,
+    FolderRule,
+    Manual,
+}
+
 /// <summary>Changes the user made by hand. Kept when the file is re-analyzed or moved.</summary>
 public sealed class UserEdits
 {
@@ -26,12 +33,21 @@ public sealed class UserEdits
 
     public string? Note { get; set; }
 
-    public bool IsEmpty => Level is null && LevelMax is null && Types is null && Tags.Count == 0 && string.IsNullOrWhiteSpace(Note);
+    /// <summary>Marked as a favourite (the star in the list).</summary>
+    public bool Favorite { get; set; }
+
+    /// <summary>The user's rating, 1–5 stars, or 0 when not rated.</summary>
+    public int Rating { get; set; }
+
+    public bool IsEmpty => Level is null && LevelMax is null && Types is null && Tags.Count == 0 && string.IsNullOrWhiteSpace(Note) && !Favorite && Rating == 0;
 }
 
 /// <summary>One file of the catalog.</summary>
 public sealed class CatalogEntry
 {
+    /// <summary>Stable id: stays the same when the file is renamed or moved (lesson sets refer to it).</summary>
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+
     /// <summary>Path relative to the catalog root, with '/' separators.</summary>
     public string RelativePath { get; set; } = "";
 
@@ -67,6 +83,14 @@ public sealed class CatalogEntry
 
     public UserEdits Edits { get; set; } = new();
 
+    /// <summary>The level of the nearest folder rule (see <see cref="FolderRule"/>), or null.</summary>
+    public CefrLevel? RuleLevel { get; set; }
+
+    public CefrLevel? RuleLevelMax { get; set; }
+
+    /// <summary>The folder of the rule that set <see cref="RuleLevel"/>.</summary>
+    public string? RuleFolder { get; set; }
+
     public string FileName => RelativePath[(RelativePath.LastIndexOf('/') + 1)..];
 
     /// <summary>The folder part of <see cref="RelativePath"/> ("" for the root).</summary>
@@ -79,9 +103,13 @@ public sealed class CatalogEntry
         }
     }
 
-    public CefrLevel? EffectiveLevel => Edits.Level ?? Analysis?.Level;
+    /// <summary>The level to show and filter by: set by hand, else by a folder rule, else from the analysis.</summary>
+    public CefrLevel? EffectiveLevel => Edits.Level ?? RuleLevel ?? Analysis?.Level;
 
-    public CefrLevel? EffectiveLevelMax => Edits.Level is not null ? Edits.LevelMax : Analysis?.LevelMax;
+    public CefrLevel? EffectiveLevelMax => Edits.Level is not null ? Edits.LevelMax : RuleLevel is not null ? RuleLevelMax : Analysis?.LevelMax;
+
+    /// <summary>Where <see cref="EffectiveLevel"/> comes from.</summary>
+    public LevelOrigin LevelOrigin => Edits.Level is not null ? LevelOrigin.Manual : RuleLevel is not null ? LevelOrigin.FolderRule : LevelOrigin.Analysis;
 
     public IReadOnlyList<MaterialType> EffectiveTypes => Edits.Types ?? Analysis?.Types ?? [];
 

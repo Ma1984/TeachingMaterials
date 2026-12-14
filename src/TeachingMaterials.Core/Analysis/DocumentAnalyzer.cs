@@ -13,7 +13,7 @@ namespace TeachingMaterials.Core.Analysis;
 public static partial class DocumentAnalyzer
 {
     /// <summary>Raise when the rules change: catalogs then re-analyze their stored texts at the next check.</summary>
-    public const int Version = 2;
+    public const int Version = 3;
 
     /// <summary>Share of the (weighted) known words that must be at or below a level for the text to be that level.</summary>
     internal const double CoverageThreshold = 0.92;
@@ -54,6 +54,7 @@ public static partial class DocumentAnalyzer
         var foldedText = Tokenizer.Fold(text);
         DetermineTypes(analysis, kind, nameText, foldedText);
         DetermineTopics(analysis, segments, extracted.Title, foldedText);
+        DetermineExercises(analysis, nameText, foldedText);
         analysis.Keywords = Keywords(tokens, analysis.Language);
         return analysis;
     }
@@ -233,15 +234,54 @@ public static partial class DocumentAnalyzer
             }
         }
 
-        // Keep what is clearly about the document: named topics, plus text topics close to the strongest one.
-        var best = hits.Where(h => !h.FromName).Select(h => h.Score).DefaultIfEmpty(0).Max();
+        // Grammar points the exercises test without naming them: "She ____ (go) there yesterday."
+        if (foldedText.Length > 0)
+        {
+            foreach (var (id, lineCount) in GrammarExercises.Detect(foldedText))
+            {
+                if (hits.Any(h => h.Id == id))
+                {
+                    continue;
+                }
+
+                hits.Add(new TopicHit { Id = id, FromExercises = true, Count = lineCount, Score = 15 + lineCount });
+            }
+        }
+
+        // Keep what is clearly about the document: named topics, plus text topics close to the strongest one of
+        // their kind (grammar points and themes are compared separately: a past simple worksheet about holidays
+        // has both).
+        static bool IsGrammar(TopicHit h) => Topics.ById(h.Id)?.Category == TopicCategory.Grammar;
+        var bestGrammar = hits.Where(h => !h.FromName && IsGrammar(h)).Select(h => h.Score).DefaultIfEmpty(0).Max();
+        var bestOther = hits.Where(h => !h.FromName && !IsGrammar(h)).Select(h => h.Score).DefaultIfEmpty(0).Max();
         var kept = hits
-            .Where(h => h.FromName || h.Score >= best * 0.35)
-            .OrderByDescending(h => h.Score)
+            .Where(h => h.FromName || h.Score >= (IsGrammar(h) ? bestGrammar : bestOther) * 0.35)
+            .OrderByDescending(h => h.FromName)
+            .ThenByDescending(h => IsGrammar(h) ? h.Score : h.Score * 1.2)
             .Take(MaxTopics)
             .ToList();
         analysis.TopicHits = kept;
         analysis.Topics = [.. kept.Select(h => h.Id)];
+    }
+
+    // ---- Exercises --------------------------------------------------------------------------------------------
+
+    private static void DetermineExercises(DocumentAnalysis analysis, string nameText, string foldedText)
+    {
+        var exams = analysis.Topics.Where(id => Topics.ById(id)?.Category == TopicCategory.Exam).ToList();
+        analysis.Exercises = ExerciseFormats.Detect(nameText, foldedText, exams, out var examPart);
+        analysis.ExamPart = examPart;
+
+        // An exercise on a grammar point is grammar practice even when it never says "grammar".
+        if (!analysis.Types.Contains(MaterialType.Grammar) && analysis.TopicHits.Any(h => h.FromExercises) && analysis.Types.Count < 4)
+        {
+            analysis.Types.Add(MaterialType.Grammar);
+        }
+
+        if (examPart is not null && !analysis.Types.Contains(MaterialType.ExamPrep) && exams.Count > 0 && analysis.Types.Count < 4)
+        {
+            analysis.Types.Add(MaterialType.ExamPrep);
+        }
     }
 
     private const double MinTopicDensity = 0.02;
@@ -338,7 +378,8 @@ public static partial class DocumentAnalyzer
         {
             var line = Spaces().Replace(raw, " ").Trim();
             if (line.Length is >= 4 and <= 90 && line.Count(char.IsLetter) >= line.Length / 2 && line.Contains(' ', StringComparison.Ordinal)
-                && !line.StartsWith("name", StringComparison.OrdinalIgnoreCase))
+                && !line.StartsWith("name", StringComparison.OrdinalIgnoreCase)
+                && !char.IsDigit(line[0]) && !ExerciseFormats.Gap().IsMatch(line))
             {
                 return line;
             }

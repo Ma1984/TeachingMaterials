@@ -7,7 +7,8 @@ example *English, A2 or B1, a game about food*.
 
 *Česky:* desktopový katalog výukových materiálů. Vyberete složku (např. na Google Disku), aplikace přečte všechny
 dokumenty a určí jazyk, úroveň A1–C2, typ (písemka, hra, gramatika, čtení…) a témata. Pak materiály vyhledáte podle
-textu, úrovně, typu, tématu a vlastních štítků. UI je v češtině i angličtině.
+textu, úrovně, typu, tématu, typu cvičení a vlastních štítků. K testu najde klíč, ukáže verze a kopie i podobné
+materiály; vybrané soubory dáte do košíku *Do hodiny* a zkopírujete nebo uložíte jako sadu. UI je v češtině i angličtině.
 
 ![TeachingMaterials main window](docs/screenshot.png)
 
@@ -49,7 +50,9 @@ can take a while; later checks only read files that changed.
 
 - The chosen folder stays selected (also after a restart) until you choose another one. Each folder has its own
   catalog: switching back to a folder used before opens its catalog again, with your edits.
-- At every start (and with **⟳** / F5) the catalog is compared with the folder, in the background:
+- At every start (and with **⟳** / F5) the catalog is compared with the folder, in the background. While the app
+  is open it also **checks by itself**: a few seconds after files are added, changed or deleted in the folder
+  (and every 10 minutes, for drives that report no changes). This can be turned off in *Settings*.
   - **new** files are analyzed;
   - files whose size or time changed are hashed (SHA-256) and **re-analyzed only when the content really changed**;
   - **moved or renamed** files are recognized by their content and keep their analysis and your edits;
@@ -107,6 +110,15 @@ usually well named (`English/B1/Grammar/Past simple test.docx`).
     different words of the theme make up 2 % of the words and are spread over at least three lines or sentences;
   - a grammar point counts from anywhere in the path, or from the text when named twice or in the heading;
   - only topics close to the strongest one are kept, at most four.
+- **Exercises**: the formats of the tasks inside: multiple choice, multiple-choice cloze, open cloze, word
+  formation, key word transformation, gap fill, matching, gapped text, true/false, word order, crossword, word
+  search, essay, email/letter, story, picture description — from the instructions (*circle the correct answer,
+  complete the text with one word…*), the layout (lines with gaps, a)/b)/c) options, T/F) and the name.
+  **Exam tasks** are recognized too: *FCE Use of English Part 4* is a key word transformation, *KET Reading Part 5*
+  an open cloze.
+- **Grammar from exercises**: a worksheet without a grammar word in its name is still recognized by its exercises:
+  `I ____ (visit) my grandma yesterday.` is past simple, `(already / finish)` present perfect, options
+  `a / an / the` articles, `in / on / at` prepositions, `who / which / that` relative clauses…
 - **Keywords** and the **title** (document properties or first line). The text itself is used for search only and is
   not shown.
 
@@ -118,21 +130,45 @@ was classified*.
 The analysis is a heuristic. Everything can be corrected in *My classification* (level or range, types, tags, note);
 your edits win over the analysis and are kept when the file changes or moves.
 
+**Learning from corrections**: when you set the same level on two or more files of one folder, the app offers to
+use it for the whole folder (*All files in "Year 7" are A2?*). A folder rule applies to its files and subfolders
+(the nearest rule wins), new files included; your own edits of a single file still win. The rule can be removed in the
+*Level* section, and a declined suggestion is not offered again.
+
+## Related materials
+
+- **Answer key ↔ test**: `Unit 3 test - key.docx` (also *answers, solutions, klíč, řešení*) is paired with
+  `Unit 3 test.docx` in the same folder, a subfolder such as *Keys* or the folder above. The row shows *+ answer key*,
+  and the detail opens one from the other.
+- **Versions and copies**: identical files anywhere in the folder are copies; `Test v2`, `Test final`,
+  `Test - copy`, `Test (1)`, `Test upraveno` in one folder are versions. The filter *Cleanup* lists only files with
+  copies or versions, to tidy the drive.
+- **Similar materials**: the detail suggests up to six materials with the same topics at the same or a neighbouring
+  level — another kind of activity first (a game to a test), favourites preferred.
+
+## For the lesson, favourites and rating
+
+- **+** on a row (or *Add to lesson* in the detail) puts the file into the **For the lesson** basket at the top.
+  From there: *Copy to folder* (e.g. to a USB stick or a lesson folder; nothing is overwritten), *Open all*, or
+  *Save as set* under a name (*7.A – Thursday*) to use again next year.
+- **☆** marks a favourite; *Only favourites* in the filters shows just them. In the detail you can rate a material
+  with 1–5 stars; sort *By my rating* puts the best first.
+
 ## Search
 
-- Filters on the left, with counts: **level** chips (a document A2–B1 matches A2 and B1), type, topics, grammar,
-  my tags, language, format, top folder, status. Values in one filter are alternatives; different filters all apply.
+- Filters on the left, with counts: **level** chips (a document A2–B1 matches A2 and B1), only favourites, type,
+  topics, grammar, exercises, my tags, language, format, top folder, status, cleanup. Values in one filter are alternatives; different filters all apply.
 - The search box: all words must appear (name, folder, title, topics, tags, note or text), accents and case are
   ignored, plurals match (`games` finds *game*). `"exact phrase"`, `-exclude`, and typed filters:
   `level:a2`, `level:a2-b1`, `type:game` (or `type:hra`), `topic:food`, `tag:7.A`, `lang:en`, `ext:pdf`, `folder:"Grammar"`.
-- Sorting: best match, name, level, newest, folder.
+- Sorting: best match, my rating, name, level, newest, folder.
 - **Saved searches**: save the current text and filters under a name (e.g. *B1 games*) and reuse them.
 - Keys: Ctrl+F search, Enter/double-click open, F5 check, Ctrl+O choose folder, Ctrl+, settings.
 
 ## Settings
 
 Language (system, English, Čeština), theme (system, light, dark, grey like Lightroom — the same palettes as
-PhotoTools), cataloging of media files, *Re-analyze all* (after an update, from the stored texts), *Remove missing*.
+PhotoTools), cataloging of media files, automatic checking, *Re-analyze all* (after an update, from the stored texts), *Remove missing*.
 Settings are in `settings.json` next to the catalogs.
 
 ## Build

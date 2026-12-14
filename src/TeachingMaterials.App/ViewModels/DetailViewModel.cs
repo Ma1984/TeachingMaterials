@@ -121,6 +121,11 @@ public sealed partial class DetailViewModel : ObservableObject
                 return Loc.Instance["LevelWhyManual"];
             }
 
+            if (Entry.RuleFolder is { } ruleFolder && Entry.LevelOrigin == LevelOrigin.FolderRule)
+            {
+                return Loc.Format("LevelWhyRule", ruleFolder.Length == 0 ? "/" : ruleFolder);
+            }
+
             var a = Entry.Analysis;
             return a?.LevelSource switch
             {
@@ -165,7 +170,7 @@ public sealed partial class DetailViewModel : ObservableObject
         get
         {
             if (Entry?.EffectiveLevel is not { } low || Entry.Analysis?.ContentLevel is not { } content
-                || (Entry.Edits.Level is null && Entry.Analysis.LevelSource == LevelSource.Vocabulary))
+                || (Entry.LevelOrigin == LevelOrigin.Analysis && Entry.Analysis.LevelSource == LevelSource.Vocabulary))
             {
                 return null;
             }
@@ -276,7 +281,8 @@ public sealed partial class DetailViewModel : ObservableObject
 
             foreach (var type in Entry.EffectiveTypes)
             {
-                var key = Entry.Edits.Types is not null ? "WhyTypeManual" : a.TypesFromName.Contains(type) ? "WhyTypeName" : "WhyTypeText";
+                var key = Entry.Edits.Types is not null ? "WhyTypeManual" : a.TypesFromName.Contains(type) ? "WhyTypeName"
+                    : type == MaterialType.Grammar && a.TopicHits.Any(h => h.FromExercises) ? "WhyTypeExercises" : "WhyTypeText";
                 items.Add(Loc.Format(key, Labels.Of(type, czech)));
             }
 
@@ -287,9 +293,14 @@ public sealed partial class DetailViewModel : ObservableObject
                     continue;
                 }
 
-                items.Add(hit.FromName
-                    ? Loc.Format("WhyTopicName", topic.Label(czech))
+                items.Add(hit.FromName ? Loc.Format("WhyTopicName", topic.Label(czech))
+                    : hit.FromExercises ? Loc.Format("WhyTopicExercises", topic.Label(czech), hit.Count)
                     : Loc.Format("WhyTopicText", topic.Label(czech), hit.Count, string.Join(", ", hit.Words)));
+            }
+
+            if (a.Exercises.Count > 0)
+            {
+                items.Add(Loc.Format("WhyExercises", string.Join(", ", a.Exercises.Select(ExerciseFormats.ById).OfType<ExerciseFormat>().Select(f => f.Label(czech)))));
             }
 
             if (a.Keywords.Count > 0)
@@ -324,6 +335,18 @@ public sealed partial class DetailViewModel : ObservableObject
     {
         get => IsOpen("file");
         set => SetOpen("file", value);
+    }
+
+    public bool RelatedExpanded
+    {
+        get => IsOpen("related");
+        set => SetOpen("related", value);
+    }
+
+    public bool SimilarExpanded
+    {
+        get => IsOpen("similar");
+        set => SetOpen("similar", value);
     }
 
     public bool WhyExpanded
@@ -388,6 +411,8 @@ public sealed partial class DetailViewModel : ObservableObject
         TagsText = string.Join(", ", entry?.Edits.Tags ?? []);
         NoteText = entry?.Edits.Note ?? "";
         _loading = false;
+        Suggestion = null;
+        LoadRelated();
         OnPropertyChanged(string.Empty);
     }
 
@@ -418,6 +443,8 @@ public sealed partial class DetailViewModel : ObservableObject
             "level" => nameof(LevelExpanded),
             "edit" => nameof(EditExpanded),
             "file" => nameof(FileExpanded),
+            "related" => nameof(RelatedExpanded),
+            "similar" => nameof(SimilarExpanded),
             _ => nameof(WhyExpanded),
         });
         _sectionsChanged();
@@ -521,6 +548,8 @@ public sealed partial class DetailViewModel : ObservableObject
         OnPropertyChanged(nameof(HasNoTypes));
         OnPropertyChanged(nameof(TypesAreManual));
         OnPropertyChanged(nameof(WhyItems));
+        OnPropertyChanged(nameof(HasRule));
+        UpdateSuggestion();
     }
 
     private static bool Czech => Loc.Instance.Culture.TwoLetterISOLanguageName == "cs";

@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using TeachingMaterials.Core.Analysis;
+using TeachingMaterials.Core.Catalog;
 using TeachingMaterials.Core.Model;
 
 namespace TeachingMaterials.Core.Search;
@@ -25,6 +26,11 @@ public sealed record SearchResult
 
     public IReadOnlyList<FacetValue<string>> Tags { get; init; } = [];
 
+    public IReadOnlyList<FacetValue<string>> Exercises { get; init; } = [];
+
+    /// <summary>Favourites among the results of the other filters.</summary>
+    public int Favorites { get; init; }
+
     public IReadOnlyList<FacetValue<EntryStatus>> Statuses { get; init; } = [];
 
     /// <summary>Top-level folders ("" for files directly in the root).</summary>
@@ -39,12 +45,19 @@ public sealed class SearchEngine
 {
     private readonly ConditionalWeakTable<CatalogEntry, Folded> _cache = [];
 
-    public SearchResult Search(MaterialCatalog catalog, SearchFilter filter, SortOrder sort = SortOrder.Relevance)
+    /// <summary>Searches <paramref name="catalog"/>; <paramref name="relations"/> are needed for <see cref="SearchFilter.Cleanup"/> (built when null).</summary>
+    public SearchResult Search(MaterialCatalog catalog, SearchFilter filter, SortOrder sort = SortOrder.Relevance, CatalogRelations? relations = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(filter);
         var query = ParsedQuery.Parse(filter.Text);
         var combined = Combine(filter, query.Inline);
+        if (combined.Cleanup != CleanupFilter.None)
+        {
+            relations ??= CatalogRelations.Build(catalog);
+        }
+
+        combined.Relations = relations;
 
         // 1. Text (and extension) match, with a score.
         var scored = new List<SearchHit>();
@@ -76,6 +89,8 @@ public sealed class SearchEngine
             Tags = Count(scored, combined, Dimension.Tag, e => e.Edits.Tags, StringComparer.OrdinalIgnoreCase),
             Statuses = Count<EntryStatus>(scored, combined, Dimension.Status, e => [e.Status]),
             Folders = Count<string>(scored, combined, Dimension.Folder, e => [TopFolder(e)], StringComparer.OrdinalIgnoreCase),
+            Exercises = Count<string>(scored, combined, Dimension.Exercise, e => (IEnumerable<string>?)e.Analysis?.Exercises ?? []),
+            Favorites = scored.Count(h => h.Entry.Edits.Favorite && Passes(h.Entry, combined, Dimension.Favorite)),
         };
     }
 
@@ -89,6 +104,8 @@ public sealed class SearchEngine
         Tag,
         Status,
         Folder,
+        Exercise,
+        Favorite,
     }
 
     /// <summary>The first folder of the entry's path, or "" for a file in the root.</summary>
@@ -139,6 +156,26 @@ public sealed class SearchEngine
 
     private static bool Passes(CatalogEntry e, SearchFilter f, Dimension? skip)
     {
+        if (skip != Dimension.Favorite && f.FavoritesOnly && !e.Edits.Favorite)
+        {
+            return false;
+        }
+
+        if (skip != Dimension.Exercise && f.Exercises.Count > 0 && !(e.Analysis?.Exercises ?? []).Any(f.Exercises.Contains))
+        {
+            return false;
+        }
+
+        if (f.Cleanup == CleanupFilter.Copies && f.Relations?.HasCopies(e) != true)
+        {
+            return false;
+        }
+
+        if (f.Cleanup == CleanupFilter.Versions && f.Relations?.HasVersions(e) != true)
+        {
+            return false;
+        }
+
         if (skip != Dimension.Level && (f.Levels.Count > 0 || f.UnknownLevel))
         {
             var ok = e.EffectiveLevel is null ? f.UnknownLevel : f.Levels.Any(e.CoversLevel);
@@ -249,12 +286,18 @@ public sealed class SearchEngine
         Comparison<SearchHit> comparison = sort switch
         {
             SortOrder.Relevance when hasText => (a, b) => b.Score.CompareTo(a.Score) is var c && c != 0 ? c : byName(a, b),
+            SortOrder.Rating => (a, b) => RatingKey(b.Entry).CompareTo(RatingKey(a.Entry)) is var c && c != 0 ? c : byName(a, b),
             SortOrder.Level => (a, b) => LevelKey(a.Entry).CompareTo(LevelKey(b.Entry)) is var c && c != 0 ? c : byName(a, b),
             SortOrder.Modified => (a, b) => b.Entry.LastWriteUtc.CompareTo(a.Entry.LastWriteUtc),
             SortOrder.Folder => (a, b) => StringComparer.CurrentCultureIgnoreCase.Compare(a.Entry.RelativePath, b.Entry.RelativePath),
             _ => byName,
         };
         hits.Sort(comparison);
+    }
+
+    private static int RatingKey(CatalogEntry e)
+    {
+        return (e.Edits.Rating * 2) + (e.Edits.Favorite ? 1 : 0);
     }
 
     private static int LevelKey(CatalogEntry e)
@@ -370,6 +413,16 @@ public sealed class SearchEngine
                 }
             }
 
+            foreach (var id in entry.Analysis?.Exercises ?? [])
+            {
+                if (ExerciseFormats.ById(id) is { } format)
+                {
+                    meta.Add(format.English);
+                    meta.Add(format.Czech);
+                }
+            }
+
+            meta.Add(entry.Analysis?.ExamPart ?? "");
             foreach (var type in entry.EffectiveTypes)
             {
                 meta.Add(Labels.Of(type, false));

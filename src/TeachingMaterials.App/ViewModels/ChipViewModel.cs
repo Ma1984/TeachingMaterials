@@ -10,6 +10,7 @@ public enum ChipKind
     Type,
     Topic,
     Grammar,
+    Exercise,
     Tag,
 }
 
@@ -30,6 +31,11 @@ public sealed record ChipViewModel(string Label, ChipKind Kind, IBrush Backgroun
         return new ChipViewModel(topic.Label(czech), grammar ? ChipKind.Grammar : ChipKind.Topic, Brushes.Transparent, grammar ? GrammarBorder : TopicBorder);
     }
 
+    public static ChipViewModel ForExercise(ExerciseFormat format, bool czech)
+    {
+        return new ChipViewModel(format.Label(czech), ChipKind.Exercise, Brushes.Transparent, ExerciseBorder);
+    }
+
     public static ChipViewModel ForTag(string tag)
     {
         return new ChipViewModel("#" + tag, ChipKind.Tag, TypeColors.Tint(TypeColors.TagColor), TypeColors.Solid(TypeColors.TagColor));
@@ -46,5 +52,6 @@ public sealed record ChipViewModel(string Label, ChipKind Kind, IBrush Backgroun
     }
 
     private static readonly IBrush TopicBorder = new SolidColorBrush(Color.FromArgb(0x90, 0x80, 0x80, 0x80));
+    private static readonly IBrush ExerciseBorder = new SolidColorBrush(Color.FromArgb(0xC0, 0x2E, 0x86, 0xC1));
     private static readonly IBrush GrammarBorder = TypeColors.Solid(TypeColors.For(MaterialType.Grammar));
 }

@@ -15,6 +15,8 @@
       <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding IncludeMedia}" Content="{l:Tr SettingsIncludeMedia}" />
     </Grid>
     <TextBlock Classes="dim" FontSize="12" TextWrapping="Wrap" Text="{l:Tr SettingsIncludeMediaHint}" />
+    <CheckBox IsChecked="{Binding AutoCheck}" Content="{l:Tr SettingsAutoCheck}" />
+    <TextBlock Classes="dim" FontSize="12" TextWrapping="Wrap" Text="{l:Tr SettingsAutoCheckHint}" />
 
     <TextBlock Classes="section" Text="{l:Tr SettingsCatalog}" />
     <SelectableTextBlock FontSize="12" TextWrapping="Wrap" Text="{Binding CatalogFile}" />

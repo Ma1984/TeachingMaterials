@@ -160,4 +160,74 @@ The filters on the left do the same with clicks.</value></data>
   <data name="WhyTopicName" xml:space="preserve"><value>{0}: in the name</value></data>
   <data name="WhyTopicText" xml:space="preserve"><value>{0}: {1}× in the text ({2})</value></data>
   <data name="WhyKeywords" xml:space="preserve"><value>Frequent words: {0}</value></data>
+  <data name="FilterExercises" xml:space="preserve"><value>Exercises</value></data>
+  <data name="FilterCleanup" xml:space="preserve"><value>Tidy up</value></data>
+  <data name="CleanupCopies" xml:space="preserve"><value>Exact copies</value></data>
+  <data name="CleanupVersions" xml:space="preserve"><value>Several versions</value></data>
+  <data name="SortRating" xml:space="preserve"><value>Favourites first</value></data>
+  <data name="BasketButtonEmpty" xml:space="preserve"><value>For the lesson</value></data>
+  <data name="BasketButton" xml:space="preserve"><value>For the lesson ({0})</value></data>
+  <data name="BasketTip" xml:space="preserve"><value>Materials you picked for your next lesson</value></data>
+  <data name="BasketTitle" xml:space="preserve"><value>For the next lesson</value></data>
+  <data name="BasketEmpty" xml:space="preserve"><value>Nothing here yet. Add materials with the + next to them in the list, or with “Add to lesson” on the right.</value></data>
+  <data name="BasketAdd" xml:space="preserve"><value>Add to lesson</value></data>
+  <data name="BasketRemoveOne" xml:space="preserve"><value>Remove from lesson</value></data>
+  <data name="BasketToggleTip" xml:space="preserve"><value>Add to / remove from the materials for the next lesson</value></data>
+  <data name="BasketCopy" xml:space="preserve"><value>Copy to a folder…</value></data>
+  <data name="BasketCopyTip" xml:space="preserve"><value>Copies the files, e.g. to a USB stick or a folder to print from</value></data>
+  <data name="BasketCopyPick" xml:space="preserve"><value>Where to copy the materials</value></data>
+  <data name="BasketOpenAll" xml:space="preserve"><value>Open all</value></data>
+  <data name="BasketClear" xml:space="preserve"><value>Empty</value></data>
+  <data name="BasketCopied" xml:space="preserve"><value>{0} files copied to {1}.</value></data>
+  <data name="BasketCopiedMissing" xml:space="preserve"><value>{0} files copied; {1} could not be found.</value></data>
+  <data name="BasketCopyErrors" xml:space="preserve"><value>{0} files copied. Problems: {1}</value></data>
+  <data name="SetNameWatermark" xml:space="preserve"><value>Name of the set, e.g. 7.A – 15 Jan</value></data>
+  <data name="SetSave" xml:space="preserve"><value>Save as set</value></data>
+  <data name="SetDefaultName" xml:space="preserve"><value>Lesson {0}</value></data>
+  <data name="SetSaved" xml:space="preserve"><value>Saved “{0}” ({1} materials).</value></data>
+  <data name="SetsTitle" xml:space="preserve"><value>Saved sets</value></data>
+  <data name="SetLoad" xml:space="preserve"><value>Use</value></data>
+  <data name="SetLoadTip" xml:space="preserve"><value>Put this set into the lesson (replaces what is there)</value></data>
+  <data name="SetLoaded" xml:space="preserve"><value>“{0}” is in the lesson now.</value></data>
+  <data name="SetLoadedMissing" xml:space="preserve"><value>“{0}” is in the lesson; {1} of its files are gone.</value></data>
+  <data name="FavoritesOnly" xml:space="preserve"><value>Only favourites</value></data>
+  <data name="FavoritesOnlyTip" xml:space="preserve"><value>Show only the materials marked with a star</value></data>
+  <data name="FavoriteToggleTip" xml:space="preserve"><value>Favourite</value></data>
+  <data name="FavoriteAdd" xml:space="preserve"><value>Mark as favourite</value></data>
+  <data name="FavoriteRemove" xml:space="preserve"><value>Remove from favourites</value></data>
+  <data name="Rating" xml:space="preserve"><value>My rating</value></data>
+  <data name="RatingTip" xml:space="preserve"><value>How well the material worked (click the same star again to clear)</value></data>
+  <data name="BadgeHasKey" xml:space="preserve"><value>+ answer key</value></data>
+  <data name="BadgeIsKey" xml:space="preserve"><value>answer key</value></data>
+  <data name="BadgeVersions" xml:space="preserve"><value>{0} versions</value></data>
+  <data name="BadgeCopies" xml:space="preserve"><value>{0}× copy</value></data>
+  <data name="NoResults" xml:space="preserve"><value>Nothing found</value></data>
+  <data name="NoResultsHint" xml:space="preserve"><value>Try fewer words or clear the filters.</value></data>
+  <data name="DetailExercises" xml:space="preserve"><value>Exercises</value></data>
+  <data name="DetailExamPart" xml:space="preserve"><value>Exam part</value></data>
+  <data name="SectionRelated" xml:space="preserve"><value>Key, versions and copies</value></data>
+  <data name="SectionSimilar" xml:space="preserve"><value>Similar materials</value></data>
+  <data name="SimilarNone" xml:space="preserve"><value>No similar materials yet: none share a topic at a near level.</value></data>
+  <data name="RelatedKey" xml:space="preserve"><value>Answer key</value></data>
+  <data name="RelatedMaterial" xml:space="preserve"><value>The material this key is for</value></data>
+  <data name="RelatedVersion" xml:space="preserve"><value>Another version ({0})</value></data>
+  <data name="RelatedCopy" xml:space="preserve"><value>Same file in {0}</value></data>
+  <data name="LevelSourceRule" xml:space="preserve"><value>set for the whole folder</value></data>
+  <data name="LevelWhyRule" xml:space="preserve"><value>You set this level for the whole folder “{0}”.</value></data>
+  <data name="RuleActive" xml:space="preserve"><value>Level set for the folder “{0}”</value></data>
+  <data name="RuleRemove" xml:space="preserve"><value>Cancel the level for the folder</value></data>
+  <data name="RuleApply" xml:space="preserve"><value>Use {0} for the whole folder “{1}” ({2} materials)</value></data>
+  <data name="RuleApplyTip" xml:space="preserve"><value>Every material in this folder and its subfolders gets this level, also new ones. Levels you set by hand stay.</value></data>
+  <data name="RuleSuggestion" xml:space="preserve"><value>You set {0} materials in “{1}” to {2}. Use {2} for the whole folder? ({3} more materials would change.)</value></data>
+  <data name="RuleAccept" xml:space="preserve"><value>Yes, whole folder</value></data>
+  <data name="RuleDecline" xml:space="preserve"><value>No, thanks</value></data>
+  <data name="RuleSet" xml:space="preserve"><value>{0} is now the level of “{1}” ({2} materials).</value></data>
+  <data name="RuleRemoved" xml:space="preserve"><value>The folder “{0}” no longer has its own level.</value></data>
+  <data name="WhyTopicExercises" xml:space="preserve"><value>{0}: from {1} exercise lines</value></data>
+  <data name="WhyTypeExercises" xml:space="preserve"><value>{0}: the exercises practise a grammar point</value></data>
+  <data name="WhyExercises" xml:space="preserve"><value>Exercises: {0}</value></data>
+  <data name="ScanAnalyzingAuto" xml:space="preserve"><value>Updating {0}/{1}: {2}</value></data>
+  <data name="AutoChecked" xml:space="preserve"><value>Updated automatically — {0}</value></data>
+  <data name="SettingsAutoCheck" xml:space="preserve"><value>Check the folder automatically</value></data>
+  <data name="SettingsAutoCheckHint" xml:space="preserve"><value>New, changed and deleted files are picked up by themselves a few seconds after the change, and every 10 minutes.</value></data>
 </root>

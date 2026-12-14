@@ -116,6 +116,44 @@ public sealed class SearchTests
     {
         Assert.Equal(Topics.All.Count, Topics.All.Select(t => t.Id).Distinct().Count());
     }
+
+    [Fact]
+    public void Favorites_exercises_and_rating_sort()
+    {
+        var catalog = Catalog();
+        catalog.Entries[1].Edits.Favorite = true;
+        catalog.Entries[1].Analysis!.Exercises = ["gap-fill"];
+        catalog.Entries[3].Edits.Rating = 5;
+        var engine = new SearchEngine();
+
+        var favorites = engine.Search(catalog, new SearchFilter { FavoritesOnly = true });
+        Assert.Equal(["Past simple test.docx"], Names(favorites));
+        Assert.Equal(1, engine.Search(catalog, new SearchFilter()).Favorites);
+
+        var gapFill = engine.Search(catalog, new SearchFilter { Exercises = ["gap-fill"] });
+        Assert.Equal(["Past simple test.docx"], Names(gapFill));
+        Assert.Contains(gapFill.Exercises, f => f.Value == "gap-fill" && f.Count == 1);
+        Assert.Single(engine.Search(catalog, new SearchFilter { Text = "doplnovacka" }).Hits);
+
+        var byRating = engine.Search(catalog, new SearchFilter(), SortOrder.Rating);
+        Assert.Equal("Debate cards.docx", byRating.Hits[0].Entry.FileName);
+        Assert.Equal("Past simple test.docx", byRating.Hits[1].Entry.FileName);
+    }
+
+    [Fact]
+    public void Cleanup_shows_copies()
+    {
+        var catalog = Catalog();
+        foreach (var entry in catalog.Entries)
+        {
+            entry.Hash = entry.RelativePath;
+            entry.Size = 10;
+        }
+
+        catalog.Entries[0].Hash = catalog.Entries[3].Hash;
+        var result = new SearchEngine().Search(catalog, new SearchFilter { Cleanup = CleanupFilter.Copies }, SortOrder.Name);
+        Assert.Equal(["Animals bingo.pdf", "Debate cards.docx"], Names(result));
+    }
 }
 
 public sealed class QueryParserTests

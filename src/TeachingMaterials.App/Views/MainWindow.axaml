@@ -4,6 +4,7 @@
         xmlns:l="using:TeachingMaterials.App.Localization"
         xmlns:t="using:TeachingMaterials.App.Theming"
         xmlns:s="using:TeachingMaterials.Core.Settings"
+        xmlns:m="using:TeachingMaterials.Core.Model"
         xmlns:c="using:TeachingMaterials.App.Controls"
         x:Class="TeachingMaterials.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -13,6 +14,22 @@
 
   <Window.Resources>
     <t:ShareToWidthConverter x:Key="ShareWidth" MaxWidth="150" />
+    <DataTemplate x:Key="RelatedTemplate" x:DataType="vm:RelatedItemViewModel">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,3">
+        <Border Classes="badge" Background="{Binding LevelBrush}" MinWidth="40" Margin="0,0,8,0" VerticalAlignment="Top">
+          <TextBlock Text="{Binding LevelText}" HorizontalAlignment="Center" />
+        </Border>
+        <StackPanel Grid.Column="1">
+          <Button Classes="link" Command="{Binding RevealCommand}" ToolTip.Tip="{Binding ToolTip}">
+            <TextBlock Classes="linktext" Text="{Binding Name}" TextWrapping="Wrap" />
+          </Button>
+          <TextBlock Classes="dim" FontSize="11" Text="{Binding Info}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="icon" Command="{Binding OpenCommand}" ToolTip.Tip="{l:Tr Open}" VerticalAlignment="Top">
+          <Path Classes="stroke" Data="{StaticResource OpenIcon}" Width="13" Height="13" />
+        </Button>
+      </Grid>
+    </DataTemplate>
     <DataTemplate x:Key="ChipTemplate" x:DataType="vm:ChipViewModel">
       <Border Classes="chip" Background="{Binding Background}" BorderBrush="{Binding Border}">
         <TextBlock Text="{Binding Label}" />
@@ -64,7 +81,7 @@
 
     <!-- Top bar: folder, check, search, saved searches, settings -->
     <Border Grid.Row="0" Padding="10,8" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto">
         <Button Grid.Column="0" Command="{Binding ChooseFolderCommand}" ToolTip.Tip="{l:Tr ChooseFolderTip}" MaxWidth="360">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <TextBlock Text="{Binding RootDisplay}" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasCatalog}" />
@@ -127,7 +144,78 @@
             </Flyout>
           </Button.Flyout>
         </Button>
-        <Button Grid.Column="6" Margin="8,0,0,0" Content="⚙" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="{l:Tr Settings}" />
+        <!-- The basket: materials picked for the next lesson -->
+        <Button Grid.Column="6" Margin="8,0,0,0" IsEnabled="{Binding HasCatalog}" Classes.accent="{Binding HasBasket}" ToolTip.Tip="{l:Tr BasketTip}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Path Classes="stroke" Data="{StaticResource BagIcon}" Width="15" Height="15" Stroke="{Binding $parent[Button].Foreground}" />
+            <TextBlock Text="{Binding BasketButtonText}" />
+          </StackPanel>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <StackPanel Width="400" Spacing="8">
+                <TextBlock Classes="section" Margin="0" Text="{l:Tr BasketTitle}" />
+                <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="12" Text="{l:Tr BasketEmpty}" IsVisible="{Binding !HasBasket}" />
+                <ScrollViewer MaxHeight="300" IsVisible="{Binding HasBasket}">
+                  <ItemsControl ItemsSource="{Binding Basket}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:BasketItemViewModel">
+                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2">
+                          <Border Classes="badge" Background="{Binding LevelBrush}" MinWidth="40" Margin="0,0,8,0">
+                            <TextBlock Text="{Binding LevelText}" HorizontalAlignment="Center" />
+                          </Border>
+                          <Button Grid.Column="1" Classes="link" ToolTip.Tip="{Binding FileName}"
+                                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RevealBasketItemCommand}" CommandParameter="{Binding}">
+                            <TextBlock Classes="linktext" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                          </Button>
+                          <Button Grid.Column="2" Classes="icon" ToolTip.Tip="{l:Tr BasketRemoveOne}"
+                                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveFromBasketCommand}" CommandParameter="{Binding}">
+                            <Path Classes="stroke" Data="{StaticResource CloseIcon}" Width="10" Height="10" />
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+                <WrapPanel IsVisible="{Binding HasBasket}">
+                  <Button Classes="accent" Margin="0,0,6,6" Content="{l:Tr BasketCopy}" Command="{Binding CopyBasketCommand}" ToolTip.Tip="{l:Tr BasketCopyTip}" />
+                  <Button Margin="0,0,6,6" Content="{l:Tr BasketOpenAll}" Command="{Binding OpenBasketCommand}" />
+                  <Button Margin="0,0,6,6" Content="{l:Tr BasketClear}" Command="{Binding ClearBasketCommand}" />
+                </WrapPanel>
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasBasket}">
+                  <TextBox Text="{Binding NewSetName}" PlaceholderText="{l:Tr SetNameWatermark}" />
+                  <Button Grid.Column="1" Margin="6,0,0,0" Content="{l:Tr SetSave}" Command="{Binding SaveBasketAsSetCommand}" />
+                </Grid>
+                <TextBlock FontSize="12" TextWrapping="Wrap" Text="{Binding BasketMessage}"
+                           IsVisible="{Binding BasketMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <StackPanel Spacing="4" IsVisible="{Binding HasLessonSets}">
+                  <Separator />
+                  <TextBlock Classes="section" Margin="0" Text="{l:Tr SetsTitle}" />
+                  <ScrollViewer MaxHeight="200">
+                    <ItemsControl ItemsSource="{Binding LessonSets}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="m:LessonSet">
+                          <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,2">
+                            <StackPanel VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Classes="dim" FontSize="11" Text="{Binding EntryIds.Count, StringFormat='{}{0} ×'}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Margin="6,0,0,0" Content="{l:Tr SetLoad}" ToolTip.Tip="{l:Tr SetLoadTip}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).LoadSetCommand}" CommandParameter="{Binding}" />
+                            <Button Grid.Column="2" Classes="icon" Margin="4,0,0,0" ToolTip.Tip="{l:Tr Delete}"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteSetCommand}" CommandParameter="{Binding}">
+                              <Path Classes="stroke" Data="{StaticResource CloseIcon}" Width="10" Height="10" />
+                            </Button>
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </StackPanel>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <Button Grid.Column="7" Margin="8,0,0,0" Content="⚙" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="{l:Tr Settings}" />
       </Grid>
     </Border>
 
@@ -150,6 +238,14 @@
         </Grid>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="10,0,10,10">
+            <ToggleButton Margin="0,4,0,8" Padding="10,5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                          IsChecked="{Binding FavoritesOnly}" ToolTip.Tip="{l:Tr FavoritesOnlyTip}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Path Data="{StaticResource StarIcon}" Fill="{StaticResource FavoriteBrush}" Stretch="Uniform" Width="15" Height="15" />
+                <TextBlock Text="{l:Tr FavoritesOnly}" />
+                <TextBlock Classes="dim" Text="{Binding FavoriteCount}" />
+              </StackPanel>
+            </ToggleButton>
             <TextBlock Classes="section" Margin="0,4,0,6" Text="{Binding LevelFacet.Title}" />
             <ItemsControl ItemsSource="{Binding LevelFacet.Items}">
               <ItemsControl.ItemsPanel>
@@ -214,11 +310,17 @@
           <Button Grid.Column="1" Content="{l:Tr RemoveMissing}" Command="{Binding RemoveMissingCommand}" IsVisible="{Binding MissingCount}"
                   ToolTip.Tip="{l:Tr RemoveMissingTip}" Padding="8,2" />
         </Grid>
+        <Panel>
+        <StackPanel IsVisible="{Binding HasNoResults}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" ZIndex="1">
+          <TextBlock FontSize="16" HorizontalAlignment="Center" Text="{l:Tr NoResults}" />
+          <TextBlock Classes="dim" HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="360" TextAlignment="Center" Text="{l:Tr NoResultsHint}" />
+          <Button HorizontalAlignment="Center" Content="{l:Tr ClearFilters}" Command="{Binding ClearFiltersCommand}" />
+        </StackPanel>
         <ListBox x:Name="ResultList" ItemsSource="{Binding Results}" SelectedItem="{Binding SelectedResult}" DoubleTapped="OnResultDoubleTapped"
                  KeyDown="OnResultKeyDown">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:ResultItemViewModel">
-              <Grid ColumnDefinitions="Auto,*" Opacity="{Binding RowOpacity}">
+              <Grid ColumnDefinitions="Auto,*,Auto" Opacity="{Binding RowOpacity}">
                 <!-- Level badge with the file format under it -->
                 <Border Background="{Binding LevelBrush}" CornerRadius="6" Width="54" Height="46" VerticalAlignment="Top" Margin="0,1,12,0"
                         ToolTip.Tip="{Binding LevelTip}">
@@ -250,11 +352,31 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                   <TextBlock Classes="dim" FontSize="11" Text="{Binding LocationText}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock FontSize="11" Foreground="{DynamicResource SystemControlForegroundAccentBrush}" Text="{Binding BadgesText}"
+                             IsVisible="{Binding HasBadges}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Top">
+                  <Button Classes="icon" ToolTip.Tip="{l:Tr FavoriteToggleTip}"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}" CommandParameter="{Binding}">
+                    <Panel Width="18" Height="18">
+                      <Path Data="{StaticResource StarIcon}" Fill="{StaticResource FavoriteBrush}" Stretch="Uniform" IsVisible="{Binding IsFavorite}" />
+                      <Path Classes="stroke" Data="{StaticResource StarIcon}" StrokeThickness="1.5" IsVisible="{Binding !IsFavorite}" />
+                    </Panel>
+                  </Button>
+                  <Button Classes="icon" ToolTip.Tip="{l:Tr BasketToggleTip}"
+                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleBasketRowCommand}" CommandParameter="{Binding}">
+                    <Panel Width="18" Height="18">
+                      <Path Classes="stroke" Data="{StaticResource PlusIcon}" IsVisible="{Binding !IsInBasket}" Margin="2" />
+                      <Path Classes="stroke" Data="{StaticResource CheckIcon}" IsVisible="{Binding IsInBasket}" StrokeThickness="2.5"
+                            Stroke="{DynamicResource SystemControlForegroundAccentBrush}" Margin="1" />
+                    </Panel>
+                  </Button>
                 </StackPanel>
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+        </Panel>
       </DockPanel>
 
       <GridSplitter Grid.Column="3" ResizeDirection="Columns" Background="{DynamicResource SystemControlBackgroundBaseLowBrush}" />
@@ -268,7 +390,13 @@
             <!-- Header: level, title, actions -->
             <Border Padding="14,12" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
               <StackPanel Spacing="10">
-                <Grid ColumnDefinitions="Auto,*">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Button Grid.Column="2" Classes="icon" VerticalAlignment="Top" ToolTip.Tip="{Binding FavoriteTip}" Command="{Binding ToggleFavoriteCommand}">
+                    <Panel Width="24" Height="24">
+                      <Path Data="{StaticResource StarIcon}" Fill="{StaticResource FavoriteBrush}" Stretch="Uniform" IsVisible="{Binding IsFavorite}" />
+                      <Path Classes="stroke" Data="{StaticResource StarIcon}" StrokeThickness="1.5" IsVisible="{Binding !IsFavorite}" />
+                    </Panel>
+                  </Button>
                   <Border Background="{Binding LevelBrush}" CornerRadius="8" MinWidth="66" Height="58" Padding="8,0" VerticalAlignment="Top" Margin="0,0,12,0">
                     <TextBlock Text="{Binding LevelText}" Foreground="White" FontWeight="Bold" FontSize="22"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -279,14 +407,55 @@
                     <SelectableTextBlock Classes="dim" FontSize="11" Text="{Binding FileName}" TextWrapping="Wrap" />
                   </StackPanel>
                 </Grid>
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Button Content="{l:Tr Open}" Classes="accent" Padding="14,5"
+                <WrapPanel>
+                  <Button Content="{l:Tr Open}" Classes="accent" Padding="14,5" Margin="0,0,6,6"
                           Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenSelectedCommand}" ToolTip.Tip="{l:Tr OpenTip}" />
-                  <Button Content="{l:Tr ShowInFolder}"
+                  <Button Margin="0,0,6,6" Command="{Binding ToggleBasketCommand}" ToolTip.Tip="{l:Tr BasketToggleTip}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Panel Width="14" Height="14">
+                        <Path Classes="stroke" Data="{StaticResource PlusIcon}" IsVisible="{Binding !IsInBasket}" />
+                        <Path Classes="stroke" Data="{StaticResource CheckIcon}" IsVisible="{Binding IsInBasket}" Stroke="{DynamicResource SystemControlForegroundAccentBrush}" />
+                      </Panel>
+                      <TextBlock Text="{Binding BasketButtonText}" />
+                    </StackPanel>
+                  </Button>
+                  <Button Margin="0,0,6,6" Content="{l:Tr ShowInFolder}"
                           Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ShowSelectedInFolderCommand}" />
+                </WrapPanel>
+                <StackPanel Orientation="Horizontal" Spacing="2" ToolTip.Tip="{l:Tr RatingTip}">
+                  <TextBlock Classes="dim" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" Text="{l:Tr Rating}" />
+                  <ItemsControl ItemsSource="{Binding Stars}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:StarViewModel">
+                        <Button Classes="icon" Padding="2" Command="{Binding SetCommand}">
+                          <Panel Width="16" Height="16">
+                            <Path Data="{StaticResource StarIcon}" Fill="{StaticResource FavoriteBrush}" Stretch="Uniform" IsVisible="{Binding IsOn}" />
+                            <Path Classes="stroke" Data="{StaticResource StarIcon}" StrokeThickness="1.4" IsVisible="{Binding !IsOn}" />
+                          </Panel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
                 </StackPanel>
                 <TextBlock Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" Text="{l:Tr MissingInfo}" TextWrapping="Wrap"
                            IsVisible="{Binding IsMissing}" />
+              </StackPanel>
+            </Border>
+
+            <!-- Learned from corrections: set the level for the whole folder? -->
+            <Border IsVisible="{Binding HasSuggestion}" Margin="10,8,10,0" Padding="12,10" CornerRadius="6"
+                    Background="{DynamicResource SystemControlBackgroundAccentBrush}" Opacity="0.95">
+              <StackPanel Spacing="8">
+                <TextBlock Foreground="White" TextWrapping="Wrap" Text="{Binding SuggestionText}" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Content="{l:Tr RuleAccept}" Command="{Binding AcceptSuggestionCommand}" />
+                  <Button Content="{l:Tr RuleDecline}" Command="{Binding DeclineSuggestionCommand}" />
+                </StackPanel>
               </StackPanel>
             </Border>
 
@@ -310,6 +479,16 @@
                   </ItemsControl.ItemsPanel>
                 </ItemsControl>
                 <TextBlock Classes="dim" FontSize="12" Text="{l:Tr NoTopics}" IsVisible="{Binding HasNoTopics}" />
+                <TextBlock Classes="key" Text="{l:Tr DetailExercises}" IsVisible="{Binding HasExercises}" />
+                <ItemsControl ItemsSource="{Binding ExerciseChips}" IsVisible="{Binding HasExercises}" ItemTemplate="{StaticResource ChipTemplate}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <TextBlock Classes="key" Text="{l:Tr DetailExamPart}" IsVisible="{Binding HasExamPart}" />
+                <TextBlock Text="{Binding ExamPartText}" IsVisible="{Binding HasExamPart}" />
                 <TextBlock Classes="key" Text="{l:Tr EditTags}" IsVisible="{Binding HasTags}" />
                 <ItemsControl ItemsSource="{Binding TagChips}" IsVisible="{Binding HasTags}" ItemTemplate="{StaticResource ChipTemplate}">
                   <ItemsControl.ItemsPanel>
@@ -324,9 +503,18 @@
               </StackPanel>
             </c:Section>
 
+            <c:Section Header="{l:Tr SectionRelated}" IsExpanded="{Binding RelatedExpanded}" IsVisible="{Binding HasRelated}">
+              <ItemsControl ItemsSource="{Binding Related}" ItemTemplate="{StaticResource RelatedTemplate}" />
+            </c:Section>
+
+            <c:Section Header="{l:Tr SectionSimilar}" IsExpanded="{Binding SimilarExpanded}" IsVisible="{Binding HasSimilar}">
+              <ItemsControl ItemsSource="{Binding Similar}" ItemTemplate="{StaticResource RelatedTemplate}" />
+            </c:Section>
+
             <c:Section Header="{l:Tr SectionLevel}" IsExpanded="{Binding LevelExpanded}">
               <StackPanel Spacing="6">
                 <TextBlock Text="{Binding LevelExplanation}" TextWrapping="Wrap" />
+                <Button Content="{l:Tr RuleRemove}" Command="{Binding RemoveRuleCommand}" IsVisible="{Binding HasRule}" Padding="8,2" />
                 <StackPanel IsVisible="{Binding HasContentLevel}" Spacing="4" Margin="0,4,0,0">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBlock Classes="key" Margin="0,3,0,1" Text="{l:Tr ContentDifficulty}" />
@@ -398,6 +586,14 @@
                     </ComboBox.ItemTemplate>
                   </ComboBox>
                 </StackPanel>
+                <Button Content="{Binding ApplyToFolderText}" Command="{Binding ApplyToFolderCommand}" IsVisible="{Binding CanApplyToFolder}"
+                        Padding="8,3" HorizontalAlignment="Left" ToolTip.Tip="{l:Tr RuleApplyTip}">
+                  <Button.ContentTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="320" />
+                    </DataTemplate>
+                  </Button.ContentTemplate>
+                </Button>
                 <TextBlock Text="{l:Tr EditTypes}" />
                 <ItemsControl ItemsSource="{Binding TypeToggles}">
                   <ItemsControl.ItemsPanel>

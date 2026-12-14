@@ -160,4 +160,74 @@ Filtry vlevo dělají totéž klikáním.</value></data>
   <data name="WhyTopicName" xml:space="preserve"><value>{0}: v názvu</value></data>
   <data name="WhyTopicText" xml:space="preserve"><value>{0}: {1}× v textu ({2})</value></data>
   <data name="WhyKeywords" xml:space="preserve"><value>Častá slova: {0}</value></data>
+  <data name="FilterExercises" xml:space="preserve"><value>Cvičení</value></data>
+  <data name="FilterCleanup" xml:space="preserve"><value>Úklid</value></data>
+  <data name="CleanupCopies" xml:space="preserve"><value>Stejné kopie</value></data>
+  <data name="CleanupVersions" xml:space="preserve"><value>Více verzí</value></data>
+  <data name="SortRating" xml:space="preserve"><value>Oblíbené nejdřív</value></data>
+  <data name="BasketButtonEmpty" xml:space="preserve"><value>Do hodiny</value></data>
+  <data name="BasketButton" xml:space="preserve"><value>Do hodiny ({0})</value></data>
+  <data name="BasketTip" xml:space="preserve"><value>Materiály vybrané na příští hodinu</value></data>
+  <data name="BasketTitle" xml:space="preserve"><value>Na příští hodinu</value></data>
+  <data name="BasketEmpty" xml:space="preserve"><value>Zatím tu nic není. Materiály přidáte tlačítkem + v seznamu nebo tlačítkem „Přidat do hodiny“ vpravo.</value></data>
+  <data name="BasketAdd" xml:space="preserve"><value>Přidat do hodiny</value></data>
+  <data name="BasketRemoveOne" xml:space="preserve"><value>Odebrat z hodiny</value></data>
+  <data name="BasketToggleTip" xml:space="preserve"><value>Přidat do / odebrat z materiálů na příští hodinu</value></data>
+  <data name="BasketCopy" xml:space="preserve"><value>Zkopírovat do složky…</value></data>
+  <data name="BasketCopyTip" xml:space="preserve"><value>Zkopíruje soubory, např. na flashku nebo do složky k tisku</value></data>
+  <data name="BasketCopyPick" xml:space="preserve"><value>Kam zkopírovat materiály</value></data>
+  <data name="BasketOpenAll" xml:space="preserve"><value>Otevřít vše</value></data>
+  <data name="BasketClear" xml:space="preserve"><value>Vyprázdnit</value></data>
+  <data name="BasketCopied" xml:space="preserve"><value>Zkopírováno {0} souborů do {1}.</value></data>
+  <data name="BasketCopiedMissing" xml:space="preserve"><value>Zkopírováno {0} souborů; {1} se nepodařilo najít.</value></data>
+  <data name="BasketCopyErrors" xml:space="preserve"><value>Zkopírováno {0} souborů. Problémy: {1}</value></data>
+  <data name="SetNameWatermark" xml:space="preserve"><value>Název sady, např. 7.A – 15. 1.</value></data>
+  <data name="SetSave" xml:space="preserve"><value>Uložit jako sadu</value></data>
+  <data name="SetDefaultName" xml:space="preserve"><value>Hodina {0}</value></data>
+  <data name="SetSaved" xml:space="preserve"><value>Uloženo „{0}“ ({1} materiálů).</value></data>
+  <data name="SetsTitle" xml:space="preserve"><value>Uložené sady</value></data>
+  <data name="SetLoad" xml:space="preserve"><value>Použít</value></data>
+  <data name="SetLoadTip" xml:space="preserve"><value>Vložit tuto sadu do hodiny (nahradí současný výběr)</value></data>
+  <data name="SetLoaded" xml:space="preserve"><value>Sada „{0}“ je teď v hodině.</value></data>
+  <data name="SetLoadedMissing" xml:space="preserve"><value>Sada „{0}“ je v hodině; {1} jejích souborů už neexistuje.</value></data>
+  <data name="FavoritesOnly" xml:space="preserve"><value>Jen oblíbené</value></data>
+  <data name="FavoritesOnlyTip" xml:space="preserve"><value>Zobrazit jen materiály označené hvězdičkou</value></data>
+  <data name="FavoriteToggleTip" xml:space="preserve"><value>Oblíbené</value></data>
+  <data name="FavoriteAdd" xml:space="preserve"><value>Označit jako oblíbené</value></data>
+  <data name="FavoriteRemove" xml:space="preserve"><value>Odebrat z oblíbených</value></data>
+  <data name="Rating" xml:space="preserve"><value>Moje hodnocení</value></data>
+  <data name="RatingTip" xml:space="preserve"><value>Jak se materiál osvědčil (dalším kliknutím na stejnou hvězdičku hodnocení zrušíte)</value></data>
+  <data name="BadgeHasKey" xml:space="preserve"><value>+ klíč</value></data>
+  <data name="BadgeIsKey" xml:space="preserve"><value>klíč</value></data>
+  <data name="BadgeVersions" xml:space="preserve"><value>verze: {0}</value></data>
+  <data name="BadgeCopies" xml:space="preserve"><value>kopie: {0}</value></data>
+  <data name="NoResults" xml:space="preserve"><value>Nic nenalezeno</value></data>
+  <data name="NoResultsHint" xml:space="preserve"><value>Zkuste méně slov nebo zrušte filtry.</value></data>
+  <data name="DetailExercises" xml:space="preserve"><value>Cvičení</value></data>
+  <data name="DetailExamPart" xml:space="preserve"><value>Část zkoušky</value></data>
+  <data name="SectionRelated" xml:space="preserve"><value>Klíč, verze a kopie</value></data>
+  <data name="SectionSimilar" xml:space="preserve"><value>Podobné materiály</value></data>
+  <data name="SimilarNone" xml:space="preserve"><value>Zatím žádné podobné materiály: žádný nemá stejné téma na blízké úrovni.</value></data>
+  <data name="RelatedKey" xml:space="preserve"><value>Klíč k tomuto materiálu</value></data>
+  <data name="RelatedMaterial" xml:space="preserve"><value>Materiál, ke kterému patří tento klíč</value></data>
+  <data name="RelatedVersion" xml:space="preserve"><value>Jiná verze ({0})</value></data>
+  <data name="RelatedCopy" xml:space="preserve"><value>Stejný soubor ve složce {0}</value></data>
+  <data name="LevelSourceRule" xml:space="preserve"><value>nastaveno pro celou složku</value></data>
+  <data name="LevelWhyRule" xml:space="preserve"><value>Tuto úroveň jste nastavili pro celou složku „{0}“.</value></data>
+  <data name="RuleActive" xml:space="preserve"><value>Úroveň nastavená pro složku „{0}“</value></data>
+  <data name="RuleRemove" xml:space="preserve"><value>Zrušit úroveň pro složku</value></data>
+  <data name="RuleApply" xml:space="preserve"><value>Použít {0} pro celou složku „{1}“ ({2} materiálů)</value></data>
+  <data name="RuleApplyTip" xml:space="preserve"><value>Všechny materiály v této složce a jejích podsložkách dostanou tuto úroveň, i nově přidané. Ručně nastavené úrovně zůstanou.</value></data>
+  <data name="RuleSuggestion" xml:space="preserve"><value>U {0} materiálů ve složce „{1}“ jste nastavili {2}. Použít {2} pro celou složku? (Změní se dalších {3} materiálů.)</value></data>
+  <data name="RuleAccept" xml:space="preserve"><value>Ano, celou složku</value></data>
+  <data name="RuleDecline" xml:space="preserve"><value>Ne, děkuji</value></data>
+  <data name="RuleSet" xml:space="preserve"><value>Úroveň {0} teď platí pro „{1}“ ({2} materiálů).</value></data>
+  <data name="RuleRemoved" xml:space="preserve"><value>Složka „{0}“ už nemá vlastní úroveň.</value></data>
+  <data name="WhyTopicExercises" xml:space="preserve"><value>{0}: podle {1} řádků cvičení</value></data>
+  <data name="WhyTypeExercises" xml:space="preserve"><value>{0}: cvičení procvičují gramatický jev</value></data>
+  <data name="WhyExercises" xml:space="preserve"><value>Cvičení: {0}</value></data>
+  <data name="ScanAnalyzingAuto" xml:space="preserve"><value>Aktualizuji {0}/{1}: {2}</value></data>
+  <data name="AutoChecked" xml:space="preserve"><value>Automaticky aktualizováno — {0}</value></data>
+  <data name="SettingsAutoCheck" xml:space="preserve"><value>Kontrolovat složku automaticky</value></data>
+  <data name="SettingsAutoCheckHint" xml:space="preserve"><value>Nové, změněné a smazané soubory se zachytí samy pár sekund po změně a také každých 10 minut.</value></data>
 </root>

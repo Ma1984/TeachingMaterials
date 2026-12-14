@@ -63,6 +63,12 @@ public sealed class DocumentAnalysis
     /// <summary>Why each topic was chosen, in the order of <see cref="Topics"/>.</summary>
     public List<TopicHit> TopicHits { get; set; } = [];
 
+    /// <summary>Exercise formats found (ids of <see cref="Analysis.ExerciseFormats"/>): gap fill, matching, word formation…</summary>
+    public List<string> Exercises { get; set; } = [];
+
+    /// <summary>The exam part named in the file name or heading, e.g. "Reading Part 4".</summary>
+    public string? ExamPart { get; set; }
+
     public List<string> Keywords { get; set; } = [];
 
     public string? Title { get; set; }
@@ -86,6 +92,9 @@ public sealed class TopicHit
     public string Id { get; set; } = "";
 
     public bool FromName { get; set; }
+
+    /// <summary>Found from the exercises (verb forms and options around the gaps), not from the topic's name.</summary>
+    public bool FromExercises { get; set; }
 
     /// <summary>Matches in the text.</summary>
     public int Count { get; set; }

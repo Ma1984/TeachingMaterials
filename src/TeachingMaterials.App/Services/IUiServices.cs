@@ -4,7 +4,7 @@ namespace TeachingMaterials.App.Services;
 public interface IUiServices
 {
     /// <summary>Lets the user pick a folder; null when cancelled.</summary>
-    Task<string?> PickFolderAsync(string? startFolder);
+    Task<string?> PickFolderAsync(string? startFolder, string? title = null);
 
     Task ShowSettingsAsync();
 }

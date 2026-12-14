@@ -1,6 +1,55 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:TeachingMaterials.App.Controls">
+  <Styles.Resources>
+    <StreamGeometry x:Key="StarIcon">M12,2 L15.09,8.26 L22,9.27 L17,14.14 L18.18,21.02 L12,17.77 L5.82,21.02 L7,14.14 L2,9.27 L8.91,8.26 Z</StreamGeometry>
+    <StreamGeometry x:Key="PlusIcon">M12,5 L12,19 M5,12 L19,12</StreamGeometry>
+    <StreamGeometry x:Key="CheckIcon">M5,12.5 L10,17.5 L19,7</StreamGeometry>
+    <StreamGeometry x:Key="CloseIcon">M6,6 L18,18 M18,6 L6,18</StreamGeometry>
+    <StreamGeometry x:Key="BagIcon">M5,8 L19,8 L18,21 L6,21 Z M9,8 L9,6.5 C9,4.5 10.3,3 12,3 C13.7,3 15,4.5 15,6.5 L15,8</StreamGeometry>
+    <StreamGeometry x:Key="OpenIcon">M14,4 L20,4 L20,10 M20,4 L11,13 M18,14 L18,20 L4,20 L4,6 L10,6</StreamGeometry>
+    <SolidColorBrush x:Key="FavoriteBrush" Color="#F5B301" />
+  </Styles.Resources>
+
+  <!-- Small borderless buttons with an icon (star, add to basket, remove). -->
+  <Style Selector="Button.icon, ToggleButton.icon">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="5" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ToggleButton.icon:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ToggleButton.icon:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseLowBrush}" />
+  </Style>
+  <Style Selector="Path.stroke">
+    <Setter Property="StrokeThickness" Value="2" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Stroke" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+  </Style>
+  <!-- Text that works like a link: a material's name in the basket or among the related ones. -->
+  <Style Selector="Button.link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.link:pointerover TextBlock.linktext">
+    <Setter Property="TextDecorations" Value="Underline" />
+    <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundAccentBrush}" />
+  </Style>
+
   <!-- Collapsible section of the detail panel (Lightroom-like): a header bar with a chevron, then the content. -->
   <Style Selector="c|Section">
     <Setter Property="Template">
