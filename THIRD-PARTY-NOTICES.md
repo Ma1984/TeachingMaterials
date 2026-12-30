@@ -22,10 +22,6 @@ resulting from using the dataset.
 [Creative Commons Attribution-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-sa/4.0/);
 the file is distributed unchanged under that license.
 
-## Figtree
-
-`app/ui/fonts`, copyright 2022 The Figtree Project Authors, SIL Open Font License 1.1 (`app/ui/fonts/OFL.txt`).
-
 ## Libraries (Rust)
 
 [Tauri](https://tauri.app) and its plugins, serde, regex, zip, quick-xml, pdf-extract, notify and others, under the MIT, Apache 2.0, BSD, ISC and

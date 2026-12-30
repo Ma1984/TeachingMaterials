@@ -1,3 +1,4 @@
 target/
 node_modules/
 app/src-tauri/gen/
+e2e/screenshots/

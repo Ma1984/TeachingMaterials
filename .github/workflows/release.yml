@@ -21,6 +21,9 @@ jobs:
           # Chromebooks with an ARM processor.
           - { os: ubuntu-22.04-arm, bundles: "deb" }
     runs-on: ${{ matrix.os }}
+    env:
+      # Windows: no Visual C++ runtime needed on the teacher's computer, so the portable exe runs anywhere.
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-C target-feature=+crt-static' || '' }}
     steps:
       - uses: actions/checkout@v5
       - name: System libraries
@@ -62,6 +65,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with: { pattern: packages-*, path: dist, merge-multiple: true }
       - env:
@@ -75,5 +79,7 @@ jobs:
             # The release exists already: add the packages that are new and replace the rest.
             gh release upload "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "TeachingMaterials $tag" --generate-notes
+            notes=(--generate-notes)
+            [ -f "docs/releases/$tag.md" ] && notes=(--notes-file "docs/releases/$tag.md")
+            gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "TeachingMaterials $tag" "${notes[@]}"
           fi

@@ -8,7 +8,11 @@ slovy (*6. třída písemka minulý čas*), nejisté materiály potvrdíte na je
 
 ![The main window](docs/screenshot.png)
 
-Version 0.4 is written in Rust with a [Tauri](https://tauri.app) window. It takes over the folder, levels, tags, notes, favourites, ratings, folder
+The window looks and works like [PhotoTools](https://github.com/Ma1984/PhotoTools): on the left the folder, the pages
+(*Search*, *Check*, *Lessons*) and the filters; in the middle the list; on the right everything about the chosen material; at the bottom the materials
+for the next lesson. Light and dark (neutral grey) look, Czech and English.
+
+Since version 0.4 it is written in Rust with a [Tauri](https://tauri.app) window. It takes over the folder, levels, tags, notes, favourites, ratings, folder
 rules, lesson sets, saved searches and settings of the C# version 0.3 at its first start, and does not change the old catalog.
 
 ## Install
@@ -55,11 +59,13 @@ cargo run --release -p tm-eval --bin check-folder -- "G:\My Drive\English"
 
 **Without typing**: pick from the filters on the left – level, kind, topic, grammar, exercises, exams, favourites and rating, folder (step by step),
 tags, language, format, copies and unreadable files. Each value shows how many files it would give. Values of one filter are alternatives, different
-filters must all match. The panel can be hidden. Searches can be saved under a name, and the results ordered by match, date, name, level, rating or folder.
+filters must all match. What is chosen shows above the list as chips, with the number of materials left (*2 materials of 120*); a click on a chip takes
+its filter away. Searches can be saved under a name, and the results ordered by match, date, name, level, rating or folder.
 
 **With words**: levels, kinds, topics and exercises are recognized, the rest is looked up in names and texts. Accents and case do not matter. `"exact words"`,
 `-without`, `folder:Grammar`, `tag:7.A`, `ext:pdf`, *oblíbené*, *kopie* (copies and versions), *chybějící* (missing files).
-Keys: Ctrl+F search, ↑ ↓ choose, Enter open, F5 check the folder; in *Check* 1–6, Enter and Space.
+Keys (F1 shows them): Ctrl+F search, ↑ ↓ choose, Enter open, + add to the lesson or take it out, F5 check the folder, Esc clear the search;
+in *Check* 1–6, Enter and Space.
 
 ## Files
 
@@ -77,7 +83,9 @@ cd app && npm ci && npx tauri build     # Linux needs libwebkit2gtk-4.1-dev and 
 - `crates/tm-library` – reading files, following a folder, storage, search.
 - `app` – the window: `src-tauri` (Rust) and `ui` (plain HTML, CSS and JavaScript, no framework).
 - `scripts/fit-level.py` – fits the level model.
+- `e2e/run.mjs` – drives the real window on Linux (`xvfb-run node e2e/run.mjs target/release/TeachingMaterials`, needs `tauri-driver` and
+  `webkit2gtk-driver`): filters, search, the lesson, the check page; screenshots go to `e2e/screenshots`.
 
-A pushed branch `release/v0.4.0` (or tag `v0.4.0`) builds the packages and makes a GitHub release.
+A pushed branch `release/v0.5.0` (or tag `v0.5.0`) builds the packages and makes a GitHub release with the notes in `docs/releases/v0.5.0.md`.
 
-MIT. Word lists, font and libraries: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+MIT. Word lists and libraries: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -16,7 +16,7 @@ const cs = {
   openAll: "Otevřít všechny", range: (a, b) => `Nastavit rozmezí ${a}–${b}`, file: "Soubor", words: (n) => count(n, "slovo", "slova", "slov"), changed: (d) => `změněno ${d}`, byLevel: "Slova podle úrovně", unlisted: "Mimo seznam",
   languages: { en: "Angličtina", cs: "Čeština", sk: "Slovenština", de: "Němčina", fr: "Francouzština", es: "Španělština", it: "Italština", pl: "Polština", "?": "Neurčeno" },
   formats: { Word: "Word a podobné", Pdf: "PDF", Presentation: "Prezentace", Spreadsheet: "Tabulka", Text: "Text", Web: "Webová stránka", GoogleDoc: "Dokument Google", GoogleSlides: "Prezentace Google", GoogleSheet: "Tabulka Google", Image: "Obrázek", Audio: "Zvuk", Video: "Video" },
-  theme: "Vzhled", themes: { "": "Podle systému", light: "Světlý", dark: "Tmavý", grey: "Šedý" },
+  theme: "Vzhled", themes: { "": "Podle systému", light: "Světlý", dark: "Tmavý" },
   emptyFolder: "V této složce zatím nejsou dokumenty, které umím přečíst.",
   add: "Přidat", added: "Přidáno", toLesson: "Do hodiny", fromLesson: "Odebrat z hodiny", open: "Otevřít", reveal: "Ukázat ve složce", favorite: "Oblíbené",
   level: "Úroveň", noLevel: "Úroveň neznám", wrong: "Nesedí? Klepněte na správnou, uloží se hned.", reset: "Vrátit úroveň podle aplikace",
@@ -54,6 +54,12 @@ const cs = {
   listing: "Procházím složku…", reading: (d, t) => `Čtu nové soubory: ${d} z ${t}`, unavailable: "Složka teď není dostupná (třeba odpojený disk). Zobrazuji poslední uložený stav.",
   changes: (s) => [s.added && `nové: ${s.added}`, s.changed && `změněné: ${s.changed}`, s.moved && `přesunuté: ${s.moved}`, s.missing && `chybějící: ${s.missing}`].filter(Boolean).join(", "),
   updated: (x) => `Složka zkontrolována, ${x}.`, upToDate: "Ve složce se nic nezměnilo.", missingFile: "Soubor nebyl nalezen. Možná je disk odpojený.", failed: (e) => `Nepodařilo se: ${e}`, saved: "Uloženo", version1: "Verze",
+  close: "Zavřít", help: "Klávesy", ofAll: (n) => `z ${n}`, clearAll: "Zrušit vše", addToLesson: "Přidat do hodiny", inLesson: "V hodině",
+  basket: (n) => `Do hodiny: ${cs.materials(n)}`, changeFolder: "Změnit složku", panelWidth: "Šířka panelu",
+  keyList: [["Ctrl+F", "Hledat"], ["↑ ↓", "Předchozí a další materiál"], ["Enter", "Otevřít materiál"], ["+", "Přidat do hodiny, nebo z ní odebrat"], ["F5", "Zkontrolovat složku"], ["Esc", "Vymazat hledání"], ["F1", "Tento přehled"]],
+  facts: { format: "Formát", pages: "Stran", words: "Slov", size: "Velikost", language: "Jazyk", changed: "Změněno" },
+  activeFilters: "Vybrané filtry", typed: "Z hledání", filtersHint: "Klepnutím na filtr vlevo zúžíte seznam. Co je vybrané, uvidíte tady nahoře.",
+  folderPart: "Složka", lookPart: "Vzhled a jazyk", estimatePart: "Odhad úrovně", savedOne: (n) => `Uložené hledání „${n}“`,
 };
 const en = {
   search: "Search", review: "Check", lessons: "Lessons", settings: "Settings",
@@ -72,7 +78,7 @@ const en = {
   openAll: "Open all", range: (a, b) => `Set the range ${a}–${b}`, file: "File", words: (n) => plural(n, "word"), changed: (d) => `changed ${d}`, byLevel: "Words by level", unlisted: "Not listed",
   languages: { en: "English", cs: "Czech", sk: "Slovak", de: "German", fr: "French", es: "Spanish", it: "Italian", pl: "Polish", "?": "Unknown" },
   formats: { Word: "Word and similar", Pdf: "PDF", Presentation: "Presentation", Spreadsheet: "Spreadsheet", Text: "Text", Web: "Web page", GoogleDoc: "Google Docs", GoogleSlides: "Google Slides", GoogleSheet: "Google Sheets", Image: "Picture", Audio: "Audio", Video: "Video" },
-  theme: "Look", themes: { "": "As the system", light: "Light", dark: "Dark", grey: "Grey" },
+  theme: "Look", themes: { "": "As the system", light: "Light", dark: "Dark" },
   emptyFolder: "There are no documents I can read in this folder yet.",
   add: "Add", added: "Added", toLesson: "Add to lesson", fromLesson: "Remove from lesson", open: "Open", reveal: "Show in folder", favorite: "Favourite",
   level: "Level", noLevel: "Level unknown", wrong: "Not right? Click the right one, it is saved at once.", reset: "Back to the level found by the app",
@@ -110,6 +116,12 @@ const en = {
   listing: "Looking through the folder…", reading: (d, t) => `Reading new files: ${d} of ${t}`, unavailable: "The folder is not available now (a drive not connected?). Showing the last saved state.",
   changes: (s) => [s.added && `${s.added} new`, s.changed && `${s.changed} changed`, s.moved && `${s.moved} moved`, s.missing && `${s.missing} missing`].filter(Boolean).join(", "),
   updated: (x) => `Folder checked: ${x}.`, upToDate: "Nothing changed in the folder.", missingFile: "The file was not found. Is the drive connected?", failed: (e) => `That did not work: ${e}`, saved: "Saved", version1: "Version",
+  close: "Close", help: "Keys", ofAll: (n) => `of ${n}`, clearAll: "Clear all", addToLesson: "Add to lesson", inLesson: "In the lesson",
+  basket: (n) => `For the lesson: ${en.materials(n)}`, changeFolder: "Change folder", panelWidth: "Width of the panel",
+  keyList: [["Ctrl+F", "Search"], ["↑ ↓", "Previous and next material"], ["Enter", "Open the material"], ["+", "Add to the lesson, or take it out"], ["F5", "Check the folder"], ["Esc", "Clear the search"], ["F1", "This overview"]],
+  facts: { format: "Format", pages: "Pages", words: "Words", size: "Size", language: "Language", changed: "Changed" },
+  activeFilters: "Chosen filters", typed: "From the search", filtersHint: "Click a filter on the left to narrow the list. What is chosen shows up here.",
+  folderPart: "Folder", lookPart: "Look and language", estimatePart: "Level estimate", savedOne: (n) => `Saved search “${n}”`,
 };
 
 const count = (n, one, few, many) => `${n.toLocaleString("cs")} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
