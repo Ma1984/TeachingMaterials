@@ -13,12 +13,12 @@ let czech = true;
 const names = { types: new Map(), topics: new Map(), exercises: new Map() };
 let allNames;
 const categories = new Map(); // topic id → "Grammar", "Vocabulary", "Occasion", "Exam"
-let home; // overview(): counts, settings, basket, lessons
+let home; // overview(): counts, settings, basket
 
 const state = {
   page: "search", query: "", filters: noFilters(), limit: PAGE, unfolded: new Set(), savedOpen: false,
   results: null, picked: null, detail: null, editing: false,
-  skipped: [], choice: null, wholeFolder: false, naming: false, progress: null, percent: null, away: false,
+  skipped: [], choice: null, wholeFolder: false, cart: false, progress: null, percent: null, away: false,
 };
 
 function noFilters() {
@@ -175,7 +175,6 @@ const saveSettings = async (patch) => { await call("change_settings", { patch })
 
 async function go(page) {
   state.page = page;
-  state.naming = false;
   if (page === "review") {
     state.skipped = [];
     await nextReview();
@@ -214,7 +213,9 @@ function drawSide() {
   const n = active();
   fill(side, brand,
     h("button.where", { type: "button", title: home.root, onclick: openSettings }, icon("folder"), h("span", null, h("b", null, folder), h("small", null, status))),
-    h("nav", null, tab("search", "find", t.search), tab("review", "doubt", t.review, home.review, true), tab("lessons", "book", t.lessons, home.lessons.length)),
+    h("nav", null, tab("search", "find", t.search), tab("review", "doubt", t.review, home.review, true),
+      h("button", { type: "button", "aria-expanded": String(state.page === "search" && state.cart), onclick: () => { state.page = "search"; state.cart = home.basket.length > 0 && !state.cart; draw(); } },
+        icon("bag"), t.cart, home.basket.length > 0 && h("span.count", null, String(home.basket.length)))),
     h("div.filters-head", null, h("h2", null, t.filters), n > 0 && link(`${t.clearFilters} (${n})`, () => setFilters(noFilters()), { "data-key": "clear" })),
     h("div.tree", { "aria-label": t.filters }, filterGroups()));
   side.querySelector(".tree").scrollTop = at;
@@ -346,7 +347,7 @@ function row(r) {
     h("div", { style: "min-width:0" }, h("div.name", { title: r.name }, r.name),
       h("div.meta", { title: r.folder }, describe(r), r.hasKey && h("span.key", null, ` · + ${t.key.toLowerCase()}`), r.folder && ` · ${r.folder}`)),
     h("div.side", null, r.favorite && icon("heart"), r.rating > 0 && h("span.stars", { "aria-label": t.rate(r.rating) }, "★".repeat(r.rating)),
-      iconButton(has ? "check" : "plus", has ? t.fromLesson : t.addToLesson, (e) => { e.stopPropagation(); toggleBasket(r.id); }, has, ".add")));
+      iconButton(has ? "check" : "plus", has ? t.fromBasket : t.toBasket, (e) => { e.stopPropagation(); toggleBasket(r.id); }, has, ".add")));
 }
 
 function drawMain() {
@@ -476,7 +477,7 @@ function drawPanel() {
       h("div.name", null, badge(d.level), h("div", { style: "flex:1;min-width:0" }, h("h1", null, d.name), h("div.path", null, d.path)),
         iconButton("heart", t.favorite, () => edit(d.id, { favorite: !d.favorite }), d.favorite, ".fav")),
       d.status === "Missing" && h("div.box", null, t.gone), d.status === "Error" && h("div.box", { title: d.error }, t.unreadable),
-      h("div.actions", null, btn(t.open, () => call("open", { id: d.id }), ".primary"), h("button.btn.with-icon" + (has ? ".on" : ""), { type: "button", onclick: () => toggleBasket(d.id) }, icon(has ? "check" : "plus"), has ? t.inLesson : t.addToLesson)),
+      h("div.actions", null, btn(t.open, () => call("open", { id: d.id }), ".primary"), h("button.btn.with-icon" + (has ? ".on" : ""), { type: "button", onclick: () => toggleBasket(d.id) }, icon(has ? "check" : "plus"), has ? t.inBasket : t.toBasket)),
       h("div.rating", { role: "group", "aria-label": t.rating }, h("span", null, t.rating),
         [1, 2, 3, 4, 5].map((n) => iconButton("star", t.rate(n), () => edit(d.id, { rating: n === d.rating ? 0 : n }), n <= d.rating)))),
     h("div.part", null,
@@ -498,7 +499,6 @@ function drawPanel() {
     h("div.part", null, h("h2", null, t.notes),
       h("input", { type: "text", value: d.tags.join(", "), placeholder: t.tags, "aria-label": t.tags, onchange: (e) => saveNotes({ tags: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) }) }),
       h("textarea", { value: d.note, placeholder: t.note, "aria-label": t.note, onchange: (e) => saveNotes({ note: e.target.value }) })),
-    d.excerpt && h("div.part", null, h("h2", null, t.preview), h("div.paper", null, d.excerpt.slice(0, 700) + (d.excerpt.length > 700 ? "…" : ""))),
     h("div.part", null,
       h("div.title", null, h("h2", null, t.file), h("button.btn.quiet.small.with-icon", { type: "button", onclick: () => call("reveal", { id: d.id }) }, icon("folder"), t.reveal)),
       h("dl.details", null, facts.flatMap(([k, v]) => [h("dt", null, k), h("dd", null, v)])),
@@ -507,35 +507,27 @@ function drawPanel() {
   panel.scrollTop = at;
 }
 
-/* ---------- footer: the materials for the lesson ---------- */
+/* ---------- footer: the basket ---------- */
 
 function drawFoot() {
   const foot = $("foot");
-  const show = home.root && state.page === "search" && (home.basket.length > 0 || state.naming);
+  const items = home.basket;
+  const show = home.root && state.page === "search" && items.length > 0;
   foot.hidden = !show;
-  if (!show) return;
-  const ids = home.basket.map((r) => r.id);
-  if (state.naming) {
-    const name = h("input", { type: "text", placeholder: t.lessonName, "aria-label": t.lessonName, maxLength: 80 });
-    const save = async (e) => {
-      e.preventDefault();
-      const text = name.value.trim();
-      if (!text) return name.focus();
-      state.naming = false;
-      await call("save_lesson", { name: text });
-      toast(t.lessonSaved(text));
-      await refresh();
-    };
-    fill(foot, h("form", { onsubmit: save }, name, h("button.btn.primary", { type: "submit" }, t.save), btn(t.cancel, () => { state.naming = false; draw(); }, ".quiet")));
-    return name.focus();
-  }
-  fill(foot, 
-    h("div.basket", null, icon("bag"), h("b", null, t.basket(ids.length)), h("span", { title: home.basket.map((r) => r.name).join(", ") }, home.basket.map((r) => r.name).join(", "))),
-    h("div.actions", null,
-      btn(t.clear, async () => { await call("set_basket", { ids: [] }); await refresh(); }, ".quiet"),
-      btn(t.openAll, async () => { for (const id of ids) await call("open", { id }); }),
-      btn(t.copyTo, () => copyFiles(ids)),
-      btn(t.saveLesson, () => { state.naming = true; draw(); }, ".primary")));
+  if (!show) return (state.cart = false);
+  const ids = items.map((r) => r.id);
+  const names = items.map((r) => r.name).join(", ");
+  fill(foot,
+    state.cart && h("div.cart", { role: "list", "aria-label": t.cart }, items.map((r) => h("div.cart-item", { role: "listitem" },
+      mini(r, [describe(r), r.folder].filter(Boolean).join(" · ")),
+      iconButton("cross", `${t.fromBasket}: ${r.name}`, () => toggleBasket(r.id))))),
+    h("div.foot-bar", null,
+      h("button.basket", { type: "button", "aria-expanded": String(state.cart), title: state.cart ? t.hideCart : t.showCart, onclick: () => { state.cart = !state.cart; draw(); } },
+        icon("bag"), h("b", null, t.basket(ids.length)), !state.cart && h("span", { title: names }, names), h("span.twist" + (state.cart ? ".up" : ""), null, icon("twist"))),
+      h("div.actions", null,
+        btn(t.clear, async () => { state.cart = false; await call("set_basket", { ids: [] }); await refresh(); }, ".quiet"),
+        btn(t.openAll, async () => { for (const id of ids) await call("open", { id }); }),
+        h("button.btn.primary.with-icon", { type: "button", onclick: () => copyFiles(ids) }, icon("folder"), t.copyTo))));
 }
 
 /* ---------- check the doubtful levels ---------- */
@@ -581,34 +573,14 @@ function reviewPage() {
     h("header", null, h("h1", null, t.reviewTitle), h("p", null, t.remaining(home.review))),
     h("p.dim", null, t.reviewText),
     h("div.check-page", null,
-      h("section.card", { "aria-label": t.preview }, h("div.title.row", null, h("div", { style: "flex:1;min-width:0" }, h("h2", null, d.name), h("small.dim.text", null, d.path)), btn(t.open, () => call("open", { id: d.id }), ".small")),
-        h("div.paper", null, d.excerpt || t.noText)),
       h("section.card", null,
+        h("div.row", null, badge(d.level), h("div", { style: "flex:1;min-width:0" }, h("h2", null, d.name), h("small.dim.text", null, d.path)), btn(t.open, () => call("open", { id: d.id }), ".small")),
         h("h2", null, d.level ? `${t.level} ${format(d.level)}` : t.noLevel), h("small.dim", null, reason(d)),
         scale(state.choice && [state.choice, state.choice === guess ? d.level[1] : null], (l) => { state.choice = l; draw(); }),
         h("small.dim", null, [...d.types.map((x) => names.types.get(x)), ...d.topics.map((x) => names.topics.get(x))].join(", ")),
         d.inFolder > 1 && state.choice && h("label.check", null, h("input", { type: "checkbox", checked: state.wholeFolder, onchange: (e) => (state.wholeFolder = e.target.checked) }), h("span", null, t.folderLevel(state.choice, d.folder, d.inFolder))),
         h("div.row", null, btn(label, confirmReview, ".primary.big", { disabled: !state.choice }), btn(t.skip, skipReview, ".big")),
         h("small.dim", null, t.keys))));
-}
-
-/* ---------- lessons ---------- */
-
-async function lessonsPage() {
-  const cards = await Promise.all(home.lessons.map(async (lesson) => {
-    const rows = (await call("rows", { ids: lesson.entries })) ?? [];
-    let asked = false;
-    const remove = async (e) => {
-      if (!asked) { asked = true; e.target.textContent = t.sure; return; }
-      await call("delete_lesson", { name: lesson.name });
-      await refresh();
-    };
-    const show = async (r) => { state.page = "search"; state.filters = noFilters(); await setQuery("", false); await pick(r.id); };
-    return h("section.card", null, h("div.row", null, h("h2", { style: "flex:1" }, lesson.name), h("small.dim", null, new Date(lesson.created).toLocaleDateString(document.documentElement.lang))),
-      h("div", null, rows.map((r) => mini(r, describe(r), () => show(r)))),
-      h("div.row", null, btn(t.useAgain, async () => { await call("set_basket", { ids: rows.map((r) => r.id) }); await go("search"); await refresh(); }, ".primary"), btn(t.copyTo, () => copyFiles(rows.map((r) => r.id))), btn(t.remove1, remove, ".quiet")));
-  }));
-  return h("div.page", null, h("header", null, h("h1", null, t.lessons)), cards.length ? h("div.lessons", null, cards) : h("p.dim", null, t.noLessons));
 }
 
 /* ---------- settings, keys, first start ---------- */
@@ -715,10 +687,10 @@ async function drawAll() {
     return;
   }
   const at = cover.dataset.shown === state.page ? cover.querySelector(".page")?.scrollTop : 0;
-  fill(cover, state.page === "review" ? reviewPage() : await lessonsPage());
+  fill(cover, reviewPage());
   cover.hidden = false;
   cover.dataset.shown = state.page;
-  if (state.page !== "review" && at) cover.querySelector(".page").scrollTop = at;
+  if (at) cover.querySelector(".page").scrollTop = at;
 }
 
 const typing = (e) => e.target.matches("input:not([type=checkbox], [type=radio]), textarea, select");
@@ -759,7 +731,7 @@ listen("changed", () => {
   refreshTimer ??= setTimeout(() => {
     refreshTimer = undefined;
     const field = document.activeElement;
-    if (!state.naming && (!field || !typing({ target: field }) || field.id === "query")) refresh();
+    if ((!field || !typing({ target: field }) || field.id === "query")) refresh();
   }, 400);
 });
 listen("progress", async ({ payload: p }) => {
@@ -780,7 +752,7 @@ listen("progress", async ({ payload: p }) => {
     $("progress").firstChild.style.width = `${state.percent ?? 0}%`;
     return;
   }
-  if (!state.naming) draw();
+  draw();
 });
 listen("problem", ({ payload }) => toast(t.failed(payload)));
 

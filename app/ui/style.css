@@ -254,16 +254,25 @@ details.more-part[open] > summary { margin-bottom: 8px; }
 .warn { color: var(--warn); }
 .panel-empty { flex: 1; display: grid; place-items: center; color: var(--dim); padding: 40px; text-align: center; }
 
-/* Footer: the materials for the lesson */
+/* Footer: the basket */
 #foot { grid-area: 2 / 2 / 3 / -1; }
-.foot { border-top: 1px solid var(--line); background: var(--card); padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.foot .basket { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.foot .basket svg { width: 20px; height: 20px; color: var(--accent); flex: none; }
+.foot { border-top: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; box-shadow: 0 -6px 20px rgb(18 39 45 / 6%); }
+.foot-bar { padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.foot .basket { display: flex; align-items: center; gap: 10px; min-width: 0; border: 0; background: none; border-radius: 8px; padding: 6px 8px; margin-left: -8px; text-align: left; }
+.foot .basket:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.foot .basket > svg { width: 20px; height: 20px; color: var(--accent); flex: none; }
 .foot .basket span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim); }
-.foot .basket b { color: var(--ink); font-weight: 600; }
+.foot .basket b { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.foot .basket .twist { display: grid; flex: none; }
+.foot .basket .twist svg { width: 12px; height: 12px; transform: rotate(-90deg); transition: transform .12s; }
+.foot .basket .twist.up svg { transform: rotate(90deg); }
 .foot .actions { display: flex; gap: 8px; flex: none; }
-.foot form { display: flex; gap: 8px; flex: 1; }
-.foot form input { flex: 1; max-width: 420px; }
+.cart { max-height: 40vh; overflow: auto; padding: 8px 24px 4px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2px 18px; }
+.cart-item { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.cart-item .mini { margin: 0; flex: 1; min-width: 0; }
+.cart-item .icon { width: 26px; height: 26px; padding: 6px; }
+.cart-item .icon:hover { color: var(--delete); }
+nav button[aria-expanded="true"] { background: var(--card); box-shadow: var(--shadow); }
 
 /* Pages that cover the list and the panel */
 #cover { min-width: 0; grid-column: 2 / -1; grid-row: 1 / -1; background: var(--bg); display: flex; flex-direction: column; min-height: 0; z-index: 10; }
@@ -272,14 +281,12 @@ body:has(#cover:not([hidden])) :is(#main, #panel, #split, #foot) { visibility: h
 .page > header { display: flex; align-items: baseline; gap: 14px; }
 .page > header p { color: var(--dim); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
-.check-page { align-items: start; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr); gap: 16px; flex: 1; min-height: 0; }
-.check-page .card { max-height: 100%; overflow: auto; }
-.check-page .card:first-child { height: 100%; }
-.check-page .paper { max-height: none; flex: 1; }
+.check-page { max-width: 680px; }
+.check-page .card { gap: 12px; }
+.check-page .card > .row .level { width: 52px; height: 46px; font-size: 16px; flex: none; }
 .check-page .scale { gap: 8px; }
 .check-page .scale button { height: 52px; font-size: 16px; }
 kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: var(--card); }
-.lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; align-items: start; }
 .center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 40px 64px; gap: 14px; max-width: 680px; }
 .center p { color: var(--dim); font-size: 15px; }
 

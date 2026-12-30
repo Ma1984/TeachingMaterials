@@ -1,5 +1,5 @@
 // Drives the real application window (Linux, through tauri-driver) and checks what a teacher does most:
-// filters narrow the list, the search understands words, materials go into a lesson.
+// filters narrow the list, the search understands words, materials go into the basket.
 // Usage: xvfb-run node e2e/run.mjs <path to the program>
 import fs from "node:fs";
 import os from "node:os";
@@ -92,8 +92,14 @@ try {
   await type("past simple");
   expect("the search understands a grammar topic", same(await names(), ["Past simple test", "Past simple test - key"]), await names());
   await click("#list .mat .add");
-  expect("a material goes into the lesson", /1/.test(await run(`return document.querySelector("#foot .basket b")?.textContent`)));
-  await shot("3-search-lesson");
+  await click("#list .mat:nth-child(2) .add");
+  expect("materials go into the basket", /2/.test(await run(`return document.querySelector("#foot .basket b")?.textContent`)));
+  await click("#foot .basket");
+  expect("the basket lists them", (await run(`return document.querySelectorAll("#foot .cart-item").length`)) === 2);
+  await shot("3-basket");
+  await click("#foot .cart-item .icon");
+  expect("one can be taken out", (await run(`return document.querySelectorAll("#foot .cart-item").length`)) === 1);
+  expect("the panel shows no text preview", !(await run(`return document.getElementById("panel").textContent.includes("Start of the text")`)));
   await type("");
 
   await click("nav button:nth-child(2)");

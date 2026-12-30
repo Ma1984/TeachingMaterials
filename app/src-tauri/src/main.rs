@@ -321,7 +321,12 @@ fn reveal(handle: AppHandle, app: State<App>, id: String) -> Result<()> {
 async fn copy_files(handle: AppHandle, ids: Vec<String>) -> Result<Option<lesson::Copied>> {
     let Some(target) = pick_folder(&handle).await else { return Ok(None) };
     let app = handle.state::<App>();
-    app.with(|l, _| lesson::copy_to(l, &ids, &target))?.map(Some).map_err(|e| e.to_string())
+    let copied = app.with(|l, _| lesson::copy_to(l, &ids, &target))?.map_err(|e| e.to_string())?;
+    // The teacher sees at once what is there; a folder that does not open is no failure of the copy.
+    if copied.copied > 0 {
+        let _ = handle.opener().open_path(target.to_string_lossy(), None::<&str>);
+    }
+    Ok(Some(copied))
 }
 
 async fn pick_folder(handle: &AppHandle) -> Option<PathBuf> {

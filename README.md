@@ -9,11 +9,11 @@ slovy (*6. třída písemka minulý čas*), nejisté materiály potvrdíte na je
 ![The main window](docs/screenshot.png)
 
 The window looks and works like [PhotoTools](https://github.com/Ma1984/PhotoTools): on the left the folder, the pages
-(*Search*, *Check*, *Lessons*) and the filters; in the middle the list; on the right everything about the chosen material; at the bottom the materials
-for the next lesson. Light and dark (neutral grey) look, Czech and English.
+(*Search*, *Check*, *Basket*) and the filters; in the middle the list; on the right everything about the chosen material; at the bottom the
+basket. Light and dark (neutral grey) look, Czech and English.
 
 Since version 0.4 it is written in Rust with a [Tauri](https://tauri.app) window. It takes over the folder, levels, tags, notes, favourites, ratings, folder
-rules, lesson sets, saved searches and settings of the C# version 0.3 at its first start, and does not change the old catalog.
+rules, saved searches and settings of the C# version 0.3 at its first start, and does not change the old catalog.
 
 ## Install
 
@@ -64,7 +64,10 @@ its filter away. Searches can be saved under a name, and the results ordered by 
 
 **With words**: levels, kinds, topics and exercises are recognized, the rest is looked up in names and texts. Accents and case do not matter. `"exact words"`,
 `-without`, `folder:Grammar`, `tag:7.A`, `ext:pdf`, *oblíbené*, *kopie* (copies and versions), *chybějící* (missing files).
-Keys (F1 shows them): Ctrl+F search, ↑ ↓ choose, Enter open, + add to the lesson or take it out, F5 check the folder, Esc clear the search;
+**Basket**: **+** on a row (or the + key) puts a material into the basket at the bottom. A click on the basket lists what is in it, × takes one
+out. *Copy to a folder…* copies them all to a folder you choose (a USB stick, a folder for printing), never overwrites a file, and opens the folder.
+
+Keys (F1 shows them): Ctrl+F search, ↑ ↓ choose, Enter open, + put into the basket or take it out, F5 check the folder, Esc clear the search;
 in *Check* 1–6, Enter and Space.
 
 ## Files
@@ -84,8 +87,8 @@ cd app && npm ci && npx tauri build     # Linux needs libwebkit2gtk-4.1-dev and 
 - `app` – the window: `src-tauri` (Rust) and `ui` (plain HTML, CSS and JavaScript, no framework).
 - `scripts/fit-level.py` – fits the level model.
 - `e2e/run.mjs` – drives the real window on Linux (`xvfb-run node e2e/run.mjs target/release/TeachingMaterials`, needs `tauri-driver` and
-  `webkit2gtk-driver`): filters, search, the lesson, the check page; screenshots go to `e2e/screenshots`.
+  `webkit2gtk-driver`): filters, search, the basket, the check page; screenshots go to `e2e/screenshots`.
 
-A pushed branch `release/v0.5.0` (or tag `v0.5.0`) builds the packages and makes a GitHub release with the notes in `docs/releases/v0.5.0.md`.
+A pushed branch `release/v0.5.1` (or tag `v0.5.1`) builds the packages and makes a GitHub release with the notes in `docs/releases/v0.5.1.md`.
 
 MIT. Word lists and libraries: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

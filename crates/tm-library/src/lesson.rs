@@ -1,4 +1,4 @@
-//! Copies the materials of a lesson to a folder: a USB stick, a folder to print from…
+//! Copies the materials in the basket to a folder: a USB stick, a folder to print from…
 
 use crate::model::Library;
 use serde::Serialize;
@@ -9,12 +9,14 @@ pub struct Copied {
     pub copied: usize,
     pub missing: usize,
     pub errors: Vec<String>,
+    /// Where they went, to name it to the user.
+    pub folder: String,
 }
 
 /// Nothing is overwritten: a file of the same name gets " (2)", " (3)"…
 pub fn copy_to(library: &Library, ids: &[String], target: &Path) -> std::io::Result<Copied> {
     std::fs::create_dir_all(target)?;
-    let mut result = Copied::default();
+    let mut result = Copied { folder: target.to_string_lossy().into_owned(), ..Copied::default() };
     for e in ids.iter().filter_map(|id| library.entry(id)) {
         let source = library.full_path(e);
         if !source.is_file() {
