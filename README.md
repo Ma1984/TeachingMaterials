@@ -16,6 +16,7 @@ rules, lesson sets, saved searches and settings of the C# version 0.3 at its fir
 | File | For |
 | --- | --- |
 | `TeachingMaterials_*_x64-setup.exe` | Windows 10 and 11, for the current user, no administrator needed |
+| `TeachingMaterials_*_x64-portable.exe` | Windows 10 and 11 without installing: download and run (no Start menu entry; needs Microsoft Edge WebView2, which Windows 11 and an updated Windows 10 have) |
 | `TeachingMaterials_*_amd64.deb` | Chromebooks with an Intel or AMD processor, Debian 12+, Ubuntu 22.04+ |
 | `TeachingMaterials_*_arm64.deb` | Chromebooks with an ARM processor |
 | `TeachingMaterials_*_amd64.AppImage` | other Linux |
