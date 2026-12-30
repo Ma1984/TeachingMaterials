@@ -507,7 +507,7 @@ function drawPanel() {
   panel.scrollTop = at;
 }
 
-/* ---------- footer: the basket ---------- */
+/* ---------- the basket, above the list ---------- */
 
 function drawFoot() {
   const foot = $("foot");
@@ -518,16 +518,16 @@ function drawFoot() {
   const ids = items.map((r) => r.id);
   const names = items.map((r) => r.name).join(", ");
   fill(foot,
-    state.cart && h("div.cart", { role: "list", "aria-label": t.cart }, items.map((r) => h("div.cart-item", { role: "listitem" },
-      mini(r, [describe(r), r.folder].filter(Boolean).join(" · ")),
-      iconButton("cross", `${t.fromBasket}: ${r.name}`, () => toggleBasket(r.id))))),
     h("div.foot-bar", null,
       h("button.basket", { type: "button", "aria-expanded": String(state.cart), title: state.cart ? t.hideCart : t.showCart, onclick: () => { state.cart = !state.cart; draw(); } },
         icon("bag"), h("b", null, t.basket(ids.length)), !state.cart && h("span", { title: names }, names), h("span.twist" + (state.cart ? ".up" : ""), null, icon("twist"))),
       h("div.actions", null,
         btn(t.clear, async () => { state.cart = false; await call("set_basket", { ids: [] }); await refresh(); }, ".quiet"),
         btn(t.openAll, async () => { for (const id of ids) await call("open", { id }); }),
-        h("button.btn.primary.with-icon", { type: "button", onclick: () => copyFiles(ids) }, icon("folder"), t.copyTo))));
+        h("button.btn.primary.with-icon", { type: "button", onclick: () => copyFiles(ids) }, icon("folder"), t.copyTo))),
+    state.cart && h("div.cart", { role: "list", "aria-label": t.cart }, items.map((r) => h("div.cart-item", { role: "listitem" },
+      mini(r, [describe(r), r.folder].filter(Boolean).join(" · ")),
+      iconButton("cross", `${t.fromBasket}: ${r.name}`, () => toggleBasket(r.id))))));
 }
 
 /* ---------- check the doubtful levels ---------- */

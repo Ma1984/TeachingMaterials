@@ -9,7 +9,7 @@ slovy (*6. třída písemka minulý čas*), nejisté materiály potvrdíte na je
 ![The main window](docs/screenshot.png)
 
 The window looks and works like [PhotoTools](https://github.com/Ma1984/PhotoTools): on the left the folder, the pages
-(*Search*, *Check*, *Basket*) and the filters; in the middle the list; on the right everything about the chosen material; at the bottom the
+(*Search*, *Check*, *Basket*) and the filters; in the middle the list; on the right everything about the chosen material; above them the
 basket. Light and dark (neutral grey) look, Czech and English.
 
 Since version 0.4 it is written in Rust with a [Tauri](https://tauri.app) window. It takes over the folder, levels, tags, notes, favourites, ratings, folder
@@ -64,7 +64,7 @@ its filter away. Searches can be saved under a name, and the results ordered by 
 
 **With words**: levels, kinds, topics and exercises are recognized, the rest is looked up in names and texts. Accents and case do not matter. `"exact words"`,
 `-without`, `folder:Grammar`, `tag:7.A`, `ext:pdf`, *oblíbené*, *kopie* (copies and versions), *chybějící* (missing files).
-**Basket**: **+** on a row (or the + key) puts a material into the basket at the bottom. A click on the basket lists what is in it, × takes one
+**Basket**: **+** on a row (or the + key) puts a material into the basket above the list. A click on the basket lists what is in it, × takes one
 out. *Copy to a folder…* copies them all to a folder you choose (a USB stick, a folder for printing), never overwrites a file, and opens the folder.
 
 Keys (F1 shows them): Ctrl+F search, ↑ ↓ choose, Enter open, + put into the basket or take it out, F5 check the folder, Esc clear the search;
