@@ -1,0 +1,5 @@
+AnswerKey|key (?:words?|vocabulary|phrases?|language|points?|facts?|stage|for schools)|(?:a2|b1|b2) key|key english test
+Writing|letters? [a-z](?: ?- ?[a-z])?|letters? of the alphabet
+Reading|text messag(?:es|ing|e)
+Vocabulary|key words? transformations?
+cambridge-yle|starters and (?:main|mains|desserts?)|starters,

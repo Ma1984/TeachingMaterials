@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Only the Tauri command line tool, for packaging. The UI has no dependencies.",
+  "scripts": { "build": "tauri build", "dev": "tauri dev" },
+  "devDependencies": { "@tauri-apps/cli": "^2.13.0" }
+}

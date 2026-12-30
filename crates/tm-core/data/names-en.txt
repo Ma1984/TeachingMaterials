@@ -1,0 +1,10 @@
+countable|some,?\s*(?:/|and|or)?\s*any|much,?\s*(?:/|and|or)?\s*many|quantifiers
+wishes|wish(?:es)?
+conditionals|(?:0|1st|2nd|3rd|mixed) conditionals?
+comparatives|comparative adjectives|superlative adjectives|comparing
+have-got|have got|has got
+there-is|there is,? there are|there's
+modals|must|mustn't|have to|should|shouldn't|needn't|can,? can'?t|could|modals?
+to-be|am,? is,? are|verb be
+future|(?:be )?going to|will
+passive|passive

@@ -1,0 +1,11 @@
+articles	2	a|an|the|-|x|0|nothing
+countable	2	some|any|much|many|a lot of|few|a few|little|a little|no|lots of
+prepositions	2	in|on|at|under|behind|next to|between|opposite|into|onto|from|to|by|for|since|during
+relative-clauses	2	who|which|that|whose|where|when|whom
+modals	2	must|mustn't|have to|don't have to|should|shouldn't|can|can't|could|may|might|needn't
+to-be	2	am|is|are|isn't|aren't|'m|'s|'re
+there-is	2	there is|there are|is there|are there|there isn't|there aren't
+have-got	2	have got|has got|haven't got|hasn't got
+used-to	1	used to|use to|didn't use to
+pronouns	2	my|your|his|her|its|our|their|mine|yours|hers|ours|theirs|me|him|us|them|myself|yourself|himself|herself
+questions	2	do|does|did|what|where|when|who|why|how|which

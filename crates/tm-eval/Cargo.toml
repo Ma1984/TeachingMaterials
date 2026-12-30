@@ -1,0 +1,11 @@
+[package]
+name = "tm-eval"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+default-run = "tm-eval"
+
+[dependencies]
+serde_json = "1"
+tm-core = { path = "../tm-core" }
+tm-library = { path = "../tm-library" }

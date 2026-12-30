@@ -1,0 +1,53 @@
+present-simple|pritomny (?:cas )?prosty|pritomny cas
+present-continuous|pritomny (?:cas )?prubehovy
+past-simple|minuly (?:cas )?prosty|minuly cas|nepravidelna slovesa
+past-continuous|minuly (?:cas )?prubehovy
+present-perfect|predpritomny(?: cas)?
+past-perfect|predminuly(?: cas)?
+future|budouci cas
+conditionals|podminkove vety|podminky|kondicional\w*
+passive|trpny rod|pasivum
+reported-speech|neprima rec
+modals|modalni slovesa
+articles|(?:ne)?urcity clen|cleny
+comparatives|stupnovani(?: pridavnych jmen)?
+relative-clauses|vztazne vety
+questions|otazky|tvoreni otazek
+pronouns|zajmena
+countable|(?:ne)?pocitateln\w*
+prepositions|predlozky
+gerund-infinitive|gerundium|infinitiv
+phrasal-verbs|frazova slovesa
+word-order|slovosled
+adverbs|prislovce
+plurals|mnozne cislo
+imperatives|rozkazovaci zpusob
+animals|zvirat\w*
+food|jidl(?:o|a|e|em|u)|v restauraci|restaurace|potraviny|ovoce|zelenina|piti|napoje
+family|rodin(?:a|y|e|u|ou)
+body|u (?:lekare|doktora|zubare)|lidske telo|casti tela|telo|zdravi|nemoci
+clothes|oblecenim?|mod(?:a|y|e|ou)
+house|bydlenim?|muj dum|nabytek|domov
+school|skol(?:a|e|y|u|ou)|skolni potreby|vzdelavani
+jobs|povolani(?:ch|m)?|zamestnani(?:ch|m)?
+free-time|volny cas|konicky|zajmy
+sport|sport(?:y|u|ech|em)?
+weather|pocasim?|rocni obdobi
+travel|cestovanim?|prazdniny|dovolena
+transport|doprav(?:a|y|e|u)|dopravni prostredky
+town|mest(?:o|a|e)|ve meste|orientace ve meste
+shopping|nakupovanim?|penize|penezich
+daily-routine|denni rezim|muj den
+time-dates|kolik je hodin|hodiny a cas|dny v tydnu|mesice|cas a datum|datum
+numbers|cisl(?:a|ech|y)|cislovky
+colours|barv(?:y|ach|ami)
+feelings|pocity|emoce|vlastnosti
+environment|zivotni prostredi|priroda|ekologie
+technology|technologie|media
+countries|zeme a narodnosti|anglicky mluvici zeme|narodnosti|staty
+people-description|popis osoby|popis osob|vzhled
+crime|kriminalita|zlocin
+christmas|vanoc\w*
+easter|velikonoc\w*
+valentine|valentyn|valentynsky
+inversion|inverze

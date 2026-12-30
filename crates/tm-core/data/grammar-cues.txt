@@ -1,0 +1,10 @@
+past-simple	\b(?:yesterday|ago|last (?:week|month|year|night|summer|winter|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday|time)|in (?:19|20)\d\d|when (?:i|he|she|we|they) was|when (?:i|he|she|we|they) were)\b
+present-perfect	\b(?:since|already|yet|ever|just|so far|how long|recently|for (?:\d+|two|three|four|five|ten|many|a long time|ages|years|months|weeks))\b
+present-continuous	\b(?:now|right now|at the moment|at present|currently|look!|listen!|today)\b|\b(?:look|listen)\s*!
+present-simple	\b(?:every (?:day|week|morning|evening|year|weekend|summer|monday|sunday)|usually|always|often|sometimes|rarely|seldom|on (?:mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays)|once a|twice a)\b
+future	\b(?:tomorrow|next (?:week|month|year|summer|weekend|monday|friday)|in the future|soon|tonight|in \d+ years)\b
+past-continuous	\b(?:while|at \d+(?::\d\d)? (?:o'clock )?(?:yesterday|last))\b
+conditionals	\bif\b|\bunless\b
+passive	\b(?:by|was|were|is|are|been|be)\s+(?:_{3,}|\.{5,}|…{2,})|(?:_{3,}|\.{5,}|…{2,})\s*\(\w+\)\s*(?:by|in (?:19|20)\d\d)\b
+comparatives	\bthan\b|\bthe (?:_{3,}|\.{5,}|…{2,}).{0,30}\bin the\b
+reported-speech	\b(?:said|told|asked)\b.{0,40}(?:_{3,}|\.{5,}|…{2,})

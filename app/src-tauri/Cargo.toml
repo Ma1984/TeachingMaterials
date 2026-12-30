@@ -1,0 +1,28 @@
+[package]
+name = "teaching-materials"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "TeachingMaterials"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+dirs = "6"
+notify = "8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tm-core = { path = "../../crates/tm-core" }
+tm-library = { path = "../../crates/tm-library" }
+
+[features]
+# Set by the Tauri CLI: the UI is built into the program.
+custom-protocol = ["tauri/custom-protocol"]

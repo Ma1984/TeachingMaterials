@@ -1,0 +1,16 @@
+multiple-choice|Multiple choice|Výběr z možností|choose the (?:correct|best|right) (?:answer|option|word|picture)|circle the (?:correct|right|best)|for each question,? choose|tick the (?:correct|right) (?:box|answer)|underline the (?:correct|right)|zakrouzkujte spravnou||multiple choice|abcd|vyber z moznosti
+mc-cloze|Multiple-choice cloze|Výběrová doplňovačka|decide which answer \(a, b, c or d\) best fits each gap|choose the (?:correct|best) (?:answer|word) for each (?:gap|space)||multiple choice cloze|mc cloze
+open-cloze|Open cloze|Doplňování slov (open cloze)|think of the word which best fits each gap|use only one word in each gap|write one word (?:in|for) each (?:gap|space)||open cloze
+word-formation|Word formation|Tvoření slov|use the word given in capitals|form a word that fits||word formation|tvoreni slov
+key-word|Key word transformation|Transformace vět|complete the second sentence so that it has a similar meaning|using the word given||key word transformations?|transformations|transformace
+gap-fill|Gap fill|Doplňovačka|fill in the (?:gaps|blanks|missing)|complete the (?:sentences|text|gaps|table|dialogue|conversation)|put the (?:verbs?|words?) in(?:to)? (?:brackets|the correct form)|use the (?:verbs?|words?) in (?:brackets|the box)|doplnte (?:slova|vety|spravne)||gap ?fill|fill in|doplnovacka|doplnovani
+matching|Matching|Přiřazování|match the|which (?:person|paragraph|text|section) (?:says|mentions|is)|connect the|join the (?:halves|sentences)|draw lines|spojte|prirad'?te||matching|match the|match up|prirazovani|spojovacka
+gapped-text|Gapped text|Text s chybějícími větami|sentences have been removed|paragraphs have been removed|choose from the sentences|choose from the paragraphs||gapped text
+true-false|True / false|Pravda / nepravda|true or false|true \/ false|right, wrong or doesn'?t say|\(t\/f\)|write t or f|pravda nebo nepravda||true false|true or false|pravda nepravda
+word-order|Word order|Pořadí slov|put the words in (?:the )?(?:correct |right )?order|unscramble the|order the words|make sentences from the words|seradte slova||word order|unscramble
+crossword|Crossword|Křížovka|crossword|krizovk[ay]||crossword|krizovk[ay]
+word-search|Word search|Osmisměrka|word ?search|find the (?:hidden )?words|osmismerk[ay]||word ?search|osmismerk[ay]
+essay|Essay / article|Esej / článek|write an (?:essay|article|opinion essay)|in your essay|write (?:between|about) \d+(?:\s?(?:-|and)\s?\d+)? words||essay|esej|writing article
+email|Email / letter|E-mail / dopis|write an? (?:email|e-mail|letter|note|message|postcard) to|write to your (?:friend|pen ?friend)|reply to (?:the|this|his|her) (?:email|e-mail|letter)|napiste (?:e-?mail|dopis)||email writing|e-mail writing|letter writing|formal letter|informal letter|dopis
+story|Story|Příběh|write (?:a|the|your) story|your story must begin|look at the (?:three )?pictures\.? write||story writing|vypraveni
+pictures|Describing pictures|Popis obrázků|compare the (?:photographs|photos|pictures)|describe the (?:picture|photo)|talk about the (?:pictures|photos)|popiste obrazek||picture description|describing pictures|popis obrazku
