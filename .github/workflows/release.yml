@@ -60,4 +60,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${GITHUB_REF_NAME#release/}"
-          gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "TeachingMaterials $tag" --generate-notes
+          # Each kind of package comes in a folder of its own.
+          mapfile -t files < <(find dist -type f)
+          ls -la "${files[@]}"
+          gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "TeachingMaterials $tag" --generate-notes
