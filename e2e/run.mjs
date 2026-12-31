@@ -33,6 +33,15 @@ for (const [name, text] of Object.entries(files)) {
 const config = path.join(dir, "config", "TeachingMaterials");
 fs.mkdirSync(config, { recursive: true });
 fs.writeFileSync(path.join(config, "app.json"), JSON.stringify({ root: library, recent: [library], language: "en" }));
+// The catalog of the C# version 0.2, which had no ids: the materials taken over must still be told apart.
+{
+  const { createHash } = await import("node:crypto");
+  const { gzipSync } = await import("node:zlib");
+  const hash = createHash("sha256").update(library).digest("hex").slice(0, 16);
+  const entries = Object.keys(files).map((name) => ({ RelativePath: name, Kind: "Text", Size: 1, LastWriteUtc: "2026-01-01T00:00:00Z", Status: "Ok", AddedUtc: "2026-01-01T00:00:00Z" }));
+  fs.mkdirSync(path.join(config, "Catalogs"), { recursive: true });
+  fs.writeFileSync(path.join(config, "Catalogs", `${hash}.catalog.json.gz`), gzipSync(JSON.stringify({ Format: 1, RootPath: library, Entries: entries })));
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const env = { ...process.env, HOME: dir, XDG_CONFIG_HOME: path.join(dir, "config") };
@@ -74,6 +83,7 @@ try {
   for (let i = 0; i < 30 && (await names()).length < 10; i++) await sleep(1000);
   const all = await names();
   expect("all materials are listed", all.length === 10, all);
+  expect("each row is a different material", new Set(all).size === 10, all);
   await shot("1-library");
 
   await click('[data-key="level:B1"]');

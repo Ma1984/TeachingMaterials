@@ -362,7 +362,7 @@ function drawMain() {
       } });
     fill(main, 
       h("div.top", null,
-        h("div.row", null, h("div.search", null, icon("find"), input, Object.assign(iconButton("cross", t.clearAll, () => { $("clear").hidden = true; setQuery(""); }), { id: "clear", hidden: !state.query })), h("label.sort", { title: t.sortBy }, h("select", { id: "sort", "aria-label": t.sortBy }))),
+        h("div.row", null, h("div.search", null, icon("find"), input, Object.assign(iconButton("cross", t.clearAll, () => { $("clear").hidden = true; setQuery(""); }), { id: "clear", hidden: !state.query })), h("label.sort", { title: t.sortBy }, h("select", { id: "sort", "aria-label": t.sortBy })), h("button.btn.quiet", { id: "savedToggle", type: "button", onclick: () => { state.savedOpen = !state.savedOpen; draw(); } }, t.savedSearches)),
         h("div", { id: "chips" }), h("div", { id: "saved" })),
       h("div.progress.idle", { id: "progress" }, h("i")),
       h("div.list", { id: "list", role: "listbox", tabIndex: 0, "aria-label": t.search }));
@@ -381,9 +381,9 @@ function drawMain() {
   fill($("chips"), h("div.chips", null,
     r && h("span.found", null, h("b", null, t.materials(r.total)), r.total !== home.total && ` ${t.ofAll(home.total)}`),
     chips,
-    chips.length > 1 && link(t.clearAll, () => { state.filters = noFilters(); setQuery("", false); }),
-    h("span.gap"),
-    h("button.btn.quiet.small", { type: "button", "aria-expanded": String(state.savedOpen), onclick: () => { state.savedOpen = !state.savedOpen; draw(); } }, t.savedSearches)));
+    chips.length > 1 && link(t.clearAll, () => { state.filters = noFilters(); setQuery("", false); })));
+  $("savedToggle").setAttribute("aria-expanded", String(state.savedOpen));
+  $("savedToggle").textContent = t.savedSearches;
   fill($("saved"), state.savedOpen ? savedList() : "");
   $("saved").hidden = !state.savedOpen;
 

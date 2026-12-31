@@ -104,6 +104,28 @@ fn saved_and_loaded() {
     assert_eq!(store.load(&library.root).entries.len(), 2);
 }
 
+/// Catalogs of the C# versions 0.1 and 0.2 had no ids; the materials taken over from them must still be told apart.
+#[test]
+fn materials_without_ids_get_their_own() {
+    let (_dir, mut library) = library(&[("a.txt", A2_STORY), ("b.txt", C1_TEXT), ("c.txt", A2_STORY)]);
+    library.entries[0].id.clear();
+    library.entries[1].id.clear();
+    let twin = library.entries[0].id.clone();
+    library.entries[2].id = twin;
+    library.basket = vec![String::new()];
+    let data = tempfile::tempdir().unwrap();
+    let store = Store::new(data.path());
+    store.save(&library).unwrap();
+    let loaded = store.load(&library.root);
+    let ids: BTreeSet<&str> = loaded.entries.iter().map(|e| e.id.as_str()).collect();
+    assert_eq!(ids.len(), 3);
+    assert!(!ids.contains(""));
+    assert!(loaded.basket.is_empty());
+    for e in &loaded.entries {
+        assert_eq!(loaded.entry(&e.id).unwrap().path, e.path);
+    }
+}
+
 #[test]
 fn the_catalog_of_the_old_version_is_taken_over() {
     use sha2::{Digest, Sha256};

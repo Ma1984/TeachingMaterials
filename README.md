@@ -89,6 +89,6 @@ cd app && npm ci && npx tauri build     # Linux needs libwebkit2gtk-4.1-dev and 
 - `e2e/run.mjs` – drives the real window on Linux (`xvfb-run node e2e/run.mjs target/release/TeachingMaterials`, needs `tauri-driver` and
   `webkit2gtk-driver`): filters, search, the basket, the check page; screenshots go to `e2e/screenshots`.
 
-A pushed branch `release/v0.5.1` (or tag `v0.5.1`) builds the packages and makes a GitHub release with the notes in `docs/releases/v0.5.1.md`.
+A pushed branch `release/v0.5.2` (or tag `v0.5.2`) builds the packages and makes a GitHub release with the notes in `docs/releases/v0.5.2.md`.
 
 MIT. Word lists and libraries: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

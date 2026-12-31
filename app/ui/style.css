@@ -308,3 +308,5 @@ dialog .details dd { text-align: left; }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+#savedToggle { flex: none; }
+#savedToggle[aria-expanded="true"] { background: var(--card); box-shadow: var(--shadow); }

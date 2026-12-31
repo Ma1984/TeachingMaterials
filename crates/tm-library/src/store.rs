@@ -44,7 +44,12 @@ impl Store {
             .unwrap_or_else(|| Library::new(root));
         library.root = root.into();
         library.format = Library::FORMAT;
+        let repaired = library.repair_ids() > 0;
         library.refresh();
+        // Kept at once, so that the new ids hold from now on (the previous file stays as .bak).
+        if repaired {
+            let _ = self.save(&library);
+        }
         library
     }
 

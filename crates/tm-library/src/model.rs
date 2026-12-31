@@ -199,6 +199,36 @@ impl Library {
         self.entries.iter().filter(|e| e.status != Status::Missing && inside(folder, e.folder())).count()
     }
 
+    /// Every entry needs its own id: the list, the panel and the basket find materials by it. The catalogs of the C#
+    /// versions 0.1 and 0.2 had no ids, so everything taken over from them shared an empty one, and every row of a
+    /// list showed the same material. An empty or repeated id gets a new one; the basket and lessons keep only ids
+    /// that still name one material.
+    pub fn repair_ids(&mut self) -> usize {
+        let mut seen = std::collections::HashSet::new();
+        let mut shared = std::collections::HashSet::new();
+        let mut repaired = 0;
+        for e in &mut self.entries {
+            if e.id.is_empty() || !seen.insert(e.id.clone()) {
+                shared.insert(std::mem::take(&mut e.id));
+                e.id = uuid::Uuid::new_v4().simple().to_string();
+                seen.insert(e.id.clone());
+                repaired += 1;
+            }
+        }
+        if repaired > 0 {
+            // A shared id named no single material; the first one that had it cannot be told from the others.
+            let ok = |id: &String| !id.is_empty() && !shared.contains(id);
+            for e in self.entries.iter_mut().filter(|e| shared.contains(&e.id)) {
+                e.id = uuid::Uuid::new_v4().simple().to_string();
+            }
+            self.basket.retain(ok);
+            for lesson in &mut self.lessons {
+                lesson.entries.retain(ok);
+            }
+        }
+        repaired
+    }
+
     /// Works out the level of every entry again. Call after a check and after any edit.
     pub fn refresh(&mut self) {
         self.agreement = self.measure();
