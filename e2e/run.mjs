@@ -85,6 +85,14 @@ try {
   expect("all materials are listed", all.length === 10, all);
   expect("each row is a different material", new Set(all).size === 10, all);
   await shot("1-library");
+  // The first time, the bubble help walks through the window by itself.
+  for (let i = 0; i < 10 && !(await run(`return !!document.getElementById("tour")`)); i++) await sleep(500);
+  expect("the bubble help starts the first time", await run(`return !!document.querySelector("#tour .tour-bubble p")?.textContent`));
+  await run(`document.querySelector("#tour .primary").click(); return 1`);
+  await shot("0-help");
+  expect("it goes step by step", (await run(`return document.querySelector("#tour .tour-top small").textContent`)).startsWith("2 "));
+  await click("#tour .tour-top .icon");
+  expect("it can be closed", !(await run(`return !!document.getElementById("tour")`)));
 
   await click('[data-key="level:B1"]');
   expect("level B1 narrows the list", same(await names(), ["Present perfect worksheet", "Travel speaking"]), await names());

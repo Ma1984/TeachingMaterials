@@ -85,44 +85,66 @@ impl Relations {
         self.material_of.get(id)
     }
 
-    /// Materials with the same topics at the same or a neighbouring level, another kind of activity first.
-    pub fn similar<'a>(&self, library: &'a Library, e: &Entry, max: usize) -> Vec<&'a Entry> {
+    /// Materials that are clearly about the same thing: at least one shared topic (an exam alone is not enough), and
+    /// besides it the same level, a second topic, or several of the same words. A shared topic at a level two steps
+    /// away, or nothing but a few common words, is not shown: a teacher should be able to trust the list.
+    pub fn similar<'a>(&self, library: &'a Library, e: &Entry, max: usize) -> Vec<Similar<'a>> {
         let related: Vec<&String> = self.copies(&e.id).iter().chain(self.versions(&e.id)).chain(self.key(&e.id)).chain(self.material(&e.id)).collect();
         let own_topics = e.topics();
-        let mut list: Vec<(f64, &Entry)> = library
+        let mut list: Vec<(f64, Similar)> = library
             .entries
             .iter()
             .filter(|o| o.id != e.id && o.status != Status::Missing && !is_key(o) && !related.contains(&&o.id))
             .filter(|o| o.analysis.language.is_none() || e.analysis.language.is_none() || o.analysis.language == e.analysis.language)
             .filter_map(|o| {
-                let shared = o.topics().into_iter().filter(|t| own_topics.contains(t));
-                let topic_score: f64 = shared.map(|t| if topics::by_id(t).is_some_and(|t| t.category == topics::Category::Exam) { 2.0 } else { 3.0 }).sum();
-                let words = o.analysis.keywords.iter().filter(|k| e.analysis.keywords.contains(k)).count();
-                if topic_score == 0.0 && words < 3 {
+                let topics: Vec<String> = o
+                    .topics()
+                    .into_iter()
+                    .filter(|t| own_topics.contains(t) && topics::by_id(t).is_none_or(|t| t.category != topics::Category::Exam))
+                    .map(String::from)
+                    .collect();
+                if topics.is_empty() {
                     return None;
                 }
-                let level = match o.distance(e) {
+                let words: Vec<String> = o.analysis.keywords.iter().filter(|k| e.analysis.keywords.contains(k)).take(4).cloned().collect();
+                let distance = o.distance(e);
+                let level = match distance {
                     Some(0) => 2.0,
                     Some(1) => 0.5,
                     Some(_) => return None,
                     None => 0.0,
                 };
+                let evidence = topics.len() as f64 * 3.0 + words.len() as f64 * 0.7 + level;
+                if evidence < Self::SURE {
+                    return None;
+                }
+                // Among the sure ones: another kind of activity and favourites first.
                 let other_kind = !o.types().iter().any(|t| e.types().contains(t));
-                let score =
-                    topic_score + words.min(3) as f64 * 0.7 + level + f64::from(u8::from(other_kind)) * 0.5 + f64::from(u8::from(o.edits.favorite)) * 0.3;
-                Some((score, o))
+                let score = evidence + f64::from(u8::from(other_kind)) * 0.5 + f64::from(u8::from(o.edits.favorite)) * 0.3;
+                Some((score, Similar { entry: o, topics, same_level: distance == Some(0), words }))
             })
             .collect();
-        list.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.path.cmp(&b.1.path)));
+        list.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.entry.path.cmp(&b.1.entry.path)));
         // One of several copies is enough.
-        let mut out: Vec<&Entry> = Vec::new();
+        let mut out: Vec<Similar> = Vec::new();
         for (_, o) in list {
-            if out.len() < max && !out.iter().any(|x| self.copies(&x.id).contains(&o.id)) {
+            if out.len() < max && !out.iter().any(|x| self.copies(&x.entry.id).contains(&o.entry.id)) {
                 out.push(o);
             }
         }
         out
     }
+
+    /// A shared topic and the same level (5), two topics (6), or a topic, a neighbouring level and three words (5.6).
+    const SURE: f64 = 5.0;
+}
+
+/// A similar material and why it is one.
+pub struct Similar<'a> {
+    pub entry: &'a Entry,
+    pub topics: Vec<String>,
+    pub same_level: bool,
+    pub words: Vec<String>,
 }
 
 pub fn is_key(e: &Entry) -> bool {

@@ -38,7 +38,8 @@ The installer is not signed, so Windows may warn: *More info → Run anyway*. On
 
 A level you set wins over everything; a level for a whole folder wins over the name. From 20 files with a stated level on, the estimate is tuned to
 your materials, and *Settings* shows how often it agrees with them. *Check* lists the materials worth a look: a name that contradicts the text, very
-short texts, and files with nothing to go by.
+short texts, and files with nothing to go by. They are all in one list, each with the buttons A1–C2 and the guess framed: one click saves a
+level, and the row stays in the list (ticked) so that a wrong click can be corrected.
 
 Accuracy of the estimate alone, on 1,456 whole reading texts with a known level (10-fold cross-validation):
 
@@ -64,11 +65,18 @@ its filter away. Searches can be saved under a name, and the results ordered by 
 
 **With words**: levels, kinds, topics and exercises are recognized, the rest is looked up in names and texts. Accents and case do not matter. `"exact words"`,
 `-without`, `folder:Grammar`, `tag:7.A`, `ext:pdf`, *oblíbené*, *kopie* (copies and versions), *chybějící* (missing files).
+
+**Similar materials** are shown only when they clearly are: at least one shared topic (an exam alone is not enough) and besides it the same level,
+a second shared topic, or several shared words – never a shared topic two levels away. Each says why (*topic past simple · same level*).
+
 **Basket**: **+** on a row (or the + key) puts a material into the basket above the list. A click on the basket lists what is in it, × takes one
 out. *Copy to a folder…* copies them all to a folder you choose (a USB stick, a folder for printing), never overwrites a file, and opens the folder.
 
+**Help**: the first time, bubbles walk through the window (search, filters, chips, the list, the basket, the level, similar materials, *Check*);
+the bulb next to the name starts them again any time.
+
 Keys (F1 shows them): Ctrl+F search, ↑ ↓ choose, Enter open, + put into the basket or take it out, F5 check the folder, Esc clear the search;
-in *Check* 1–6, Enter and Space.
+in *Check* ↑ ↓ a row, 1–6 save a level, Enter confirm the guess, Space skip, O open.
 
 ## Files
 
@@ -89,6 +97,6 @@ cd app && npm ci && npx tauri build     # Linux needs libwebkit2gtk-4.1-dev and 
 - `e2e/run.mjs` – drives the real window on Linux (`xvfb-run node e2e/run.mjs target/release/TeachingMaterials`, needs `tauri-driver` and
   `webkit2gtk-driver`): filters, search, the basket, the check page; screenshots go to `e2e/screenshots`.
 
-A pushed branch `release/v0.5.2` (or tag `v0.5.2`) builds the packages and makes a GitHub release with the notes in `docs/releases/v0.5.2.md`.
+A pushed branch `release/v0.6.0` (or tag `v0.6.0`) builds the packages and makes a GitHub release with the notes in `docs/releases/v0.6.0.md`.
 
 MIT. Word lists and libraries: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -322,3 +322,22 @@ dialog .details dd { text-align: left; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 #savedToggle { flex: none; }
 #savedToggle[aria-expanded="true"] { background: var(--card); box-shadow: var(--shadow); }
+
+/* Bubble help */
+#tour { position: fixed; inset: 0; z-index: 100; }
+.tour-hole { position: fixed; border-radius: 10px; box-shadow: 0 0 0 9999px rgb(10 20 24 / 45%); outline: 2px solid var(--accent); transition: all .2s ease; pointer-events: none; }
+.tour-bubble { position: fixed; width: 320px; background: var(--card); color: var(--ink); border-radius: 12px; padding: 12px 16px 14px; box-shadow: 0 12px 40px rgb(0 0 0 / 30%); display: flex; flex-direction: column; gap: 8px; transition: left .2s ease, top .2s ease; }
+.tour-bubble p { margin: 0; line-height: 1.5; }
+.tour-top { display: flex; justify-content: space-between; align-items: center; }
+.tour-top .icon { width: 26px; height: 26px; padding: 6px; }
+.tour-bubble .actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Calmer panel */
+.similar .hint { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); color: var(--dim); font-size: 11px; font-weight: 700; cursor: help; }
+.quiet-part { padding-top: 10px; padding-bottom: 10px; }
+.quiet-part .link { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); }
+.quiet-part .link svg { width: 14px; height: 14px; }
+.file-part > summary { list-style: none; display: flex; align-items: baseline; justify-content: space-between; cursor: pointer; }
+.file-part > summary::-webkit-details-marker { display: none; }
+.file-part[open] > summary { margin-bottom: 8px; }
+.file-part .btn { align-self: flex-start; margin-top: 8px; }

@@ -77,7 +77,19 @@ pub struct Detail {
     material: Option<Row>,
     copies: Vec<Row>,
     versions_list: Vec<Row>,
-    similar: Vec<Row>,
+    similar: Vec<SimilarRow>,
+}
+
+/// A similar material and why it is one.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SimilarRow {
+    #[serde(flatten)]
+    row: Row,
+    /// Not `topics`: that is the row's own list.
+    shared_topics: Vec<String>,
+    same_level: bool,
+    words: Vec<String>,
 }
 
 pub fn detail(library: &Library, r: &Relations, e: &Entry) -> Detail {
@@ -110,7 +122,11 @@ pub fn detail(library: &Library, r: &Relations, e: &Entry) -> Detail {
         material: one(r.material(&e.id)),
         copies: rows(r.copies(&e.id)),
         versions_list: rows(r.versions(&e.id)),
-        similar: r.similar(library, e, 5).into_iter().map(|e| row(e, r)).collect(),
+        similar: r
+            .similar(library, e, 5)
+            .into_iter()
+            .map(|s| SimilarRow { row: row(s.entry, r), shared_topics: s.topics, same_level: s.same_level, words: s.words })
+            .collect(),
     }
 }
 

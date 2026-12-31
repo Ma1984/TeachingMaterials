@@ -59,6 +59,7 @@ const icons = {
   bag: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2",
   reload: "M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5",
   open: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+  bulb: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z",
 };
 function icon(name) {
   const ns = "http://www.w3.org/2000/svg";
@@ -138,6 +139,7 @@ async function runSearch() {
   if (!results.rows.some((r) => r.id === state.picked)) state.picked = results.rows[0]?.id ?? null;
   await loadDetail();
   draw();
+  if (!state.toured && state.results?.rows.length) { state.toured = true; firstTour(); }
 }
 
 async function loadDetail() {
@@ -204,7 +206,7 @@ const folds = {
 function drawSide() {
   const side = $("side");
   const at = side.querySelector(".tree")?.scrollTop ?? 0;
-  const brand = h("div.brand", null, "TeachingMaterials", h("div.row", null, iconButton("keys", `${t.help} (F1)`, showKeys), iconButton("gear", t.settings, openSettings)));
+  const brand = h("div.brand", null, "TeachingMaterials", h("div.row", null, iconButton("bulb", t.tourButton, () => tour()), iconButton("keys", `${t.keysTitle} (F1)`, showKeys), iconButton("gear", t.settings, openSettings)));
   if (!home.root) return fill(side, brand);
   const folder = baseName(home.root);
   const status = state.progress ?? (state.away ? t.unavailable : t.materials(home.total));
@@ -235,7 +237,7 @@ function filterGroups() {
     return e;
   };
   // Ticked values stay visible even when nothing is left of them; long lists are cut.
-  const list = (key, field, values, name, max = 7) => {
+  const list = (key, field, values, name, max = 5) => {
     const all = [...values, ...f[field].filter((id) => !values.some((v) => v[0] === id)).map((id) => [id, 0])].filter(([id]) => key === "tags" || name(id));
     const shown = state.unfolded.has(key) ? all : all.filter(([id], i) => i < max || f[field].includes(id));
     return [...shown.map(([id, n]) => opt(`${key}:${id}`, name(id), n, f[field].includes(id), () => setFilters({ [field]: toggled(f[field], id) }))),
@@ -245,10 +247,10 @@ function filterGroups() {
   const topicList = (key, ...wanted) => {
     const own = f.topics.filter((id) => wanted.includes(categories.get(id)));
     const values = [...r.topics.filter(([id]) => wanted.includes(categories.get(id))), ...own.filter((id) => !r.topics.some((v) => v[0] === id)).map((id) => [id, 0])];
-    const shown = state.unfolded.has(key) ? values : values.filter(([id], i) => i < 7 || own.includes(id));
+    const shown = state.unfolded.has(key) ? values : values.filter(([id], i) => i < 5 || own.includes(id));
     return [own.length, [...shown.map(([id, n]) => opt(`${key}:${id}`, names.topics.get(id), n, own.includes(id), () => setFilters({ topics: toggled(f.topics, id) }))),
       values.length > shown.length && link(t.moreValues(values.length - shown.length), () => { state.unfolded.add(key); draw(); }),
-      state.unfolded.has(key) && values.length > 7 && link(t.less, () => { state.unfolded.delete(key); draw(); })]];
+      state.unfolded.has(key) && values.length > 5 && link(t.less, () => { state.unfolded.delete(key); draw(); })]];
   };
   const flag = (key, text, n) => (n > 0 || f[key]) && opt(key, text, n, f[key], () => setFilters({ [key]: !f[key] }));
   const anyLevel = f.levels.length > 0;
@@ -456,6 +458,25 @@ const size = (bytes) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1000))}
 const mini = (r, note, onclick = () => pick(r.id)) => h("button.mini", { type: "button", onclick, ondblclick: () => call("open", { id: r.id }), title: r.name }, badge(r.level), h("span", { style: "min-width:0" }, h("b", null, r.name), h("small.dim", null, note)));
 const levelColor = { A1: "#7cc3a2", A2: "#4fae8c", B1: "#3e98a8", B2: "#2f6f96", C1: "#3f5f95", C2: "#5a4c9e" };
 
+/** Why a material is offered as similar, in a few words. */
+function why(r) {
+  const shared = r.sharedTopics ?? [];
+  return [
+    shared.length && t.sameTopic(shared.map((x) => names.topics.get(x)?.toLowerCase() ?? x).join(", ")),
+    r.sameLevel && t.sameLevel,
+    r.words.length >= 2 && t.sameWords(r.words.slice(0, 3).join(", ")),
+  ].filter(Boolean).join(" · ") || describe(r);
+}
+
+/** Tags and the note take room only when there are some, or when the teacher wants to add them. */
+function notesPart(d, save) {
+  const open = state.notesOpen === d.id || d.tags.length > 0 || d.note;
+  if (!open) return h("div.part.quiet-part", null, h("button.link.with-icon", { type: "button", onclick: () => { state.notesOpen = d.id; draw(); $("panel").querySelector("input[type=text]")?.focus(); } }, icon("plus"), t.addNotes));
+  return h("div.part", null, h("h2", null, t.notes),
+    h("input", { type: "text", value: d.tags.join(", "), placeholder: t.tags, "aria-label": t.tags, onchange: (e) => save({ tags: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) }) }),
+    h("textarea", { value: d.note, placeholder: t.note, "aria-label": t.note, rows: 2, onchange: (e) => save({ note: e.target.value }) }));
+}
+
 function drawPanel() {
   const panel = $("panel");
   const d = state.detail;
@@ -495,15 +516,17 @@ function drawPanel() {
       d.exercises.length > 0 && h("small", null, `${t.exercises}: ${d.exercises.map((x) => names.exercises.get(x)?.toLowerCase()).join(", ")}`),
       d.examPart && h("small", null, `${t.exam}: ${d.examPart}`)),
     related.length > 0 && h("div.part", null, h("h2", null, t.related), related),
-    d.similar.length > 0 && h("div.part", null, h("h2", null, t.similar), d.similar.map((r) => mini(r, describe(r)))),
-    h("div.part", null, h("h2", null, t.notes),
-      h("input", { type: "text", value: d.tags.join(", "), placeholder: t.tags, "aria-label": t.tags, onchange: (e) => saveNotes({ tags: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) }) }),
-      h("textarea", { value: d.note, placeholder: t.note, "aria-label": t.note, onchange: (e) => saveNotes({ note: e.target.value }) })),
-    h("div.part", null,
-      h("div.title", null, h("h2", null, t.file), h("button.btn.quiet.small.with-icon", { type: "button", onclick: () => call("reveal", { id: d.id }) }, icon("folder"), t.reveal)),
+    d.similar.length > 0 && h("div.part.similar", null,
+      h("div.title", null, h("h2", null, t.similar), h("span.hint", { tabIndex: 0, title: t.similarHint, "aria-label": t.similarHint }, "?")),
+      d.similar.map((r) => mini(r, why(r)))),
+    notesPart(d, saveNotes),
+    h("details.part.file-part", { open: !!state.fileOpen },
+      h("summary", null, h("h2", null, t.file), h("small.dim", null, [d.extension, size(d.size)].filter(Boolean).join(" · "))),
       h("dl.details", null, facts.flatMap(([k, v]) => [h("dt", null, k), h("dd", null, v)])),
+      h("button.btn.small.with-icon", { type: "button", onclick: () => call("reveal", { id: d.id }) }, icon("folder"), t.reveal),
       d.profile && h("details.more-part", null, h("summary", null, t.byLevel), h("div.profile", null, d.profile.map((share, i) => [
         h("span", null, LEVELS[i] ?? t.unlisted), h("div.track", null, h("i", { style: `width:${share * 100}%;background:${levelColor[LEVELS[i]] ?? "var(--dim)"}` })), h("small", null, `${Math.round(share * 100)} %`)])))));
+  panel.querySelector(".file-part")?.addEventListener("toggle", (e) => (state.fileOpen = e.target.open));
   panel.scrollTop = at;
 }
 
@@ -636,8 +659,88 @@ function openSettings() {
 
 function showKeys() {
   if (document.querySelector("dialog")) return;
-  dialog("", h("h2", null, t.help), h("dl.details", null, t.keyList.flatMap(([k, what]) => [h("dt", null, h("kbd", null, k)), h("dd", null, what)])),
-    (d) => h("div.actions", null, h("button.btn", { autofocus: true, onclick: () => d.close() }, t.close)));
+  dialog("", h("h2", null, t.keysTitle), h("dl.details", null, t.keyList.flatMap(([k, what]) => [h("dt", null, h("kbd", null, k)), h("dd", null, what)])),
+    (d) => h("div.actions", null, h("button.btn.with-icon", { onclick: () => { d.close(); tour(); } }, icon("bulb"), t.tourButton), h("button.btn.primary", { autofocus: true, onclick: () => d.close() }, t.close)));
+}
+
+/* ---------- bubble help: a short walk through the window ---------- */
+
+// Each step points at a part of the window; a step whose part is not there now (an empty list, no basket) is left out.
+const tourSteps = () => [
+  { at: "#query", text: t.tour.search },
+  { at: "#side .tree", text: t.tour.filters, side: "right" },
+  { at: "#chips", text: t.tour.chips },
+  { at: "#list .mat", text: t.tour.list },
+  { at: "#list .mat .add", text: t.tour.basket, side: "left" },
+  { at: "#panel .scale", text: t.tour.level, side: "left" },
+  { at: "#panel .similar", text: t.tour.similar, side: "left" },
+  { at: 'nav button:nth-child(2)', text: t.tour.check, side: "right" },
+  { at: ".brand .row", text: t.tour.again, side: "right" },
+];
+
+function tour(start = 0) {
+  document.getElementById("tour")?.remove();
+  if (state.page !== "search") { state.page = "search"; draw(); }
+  const steps = tourSteps().filter((s) => document.querySelector(s.at)?.getClientRects().length);
+  if (!steps.length) return;
+  const layer = h("div", { id: "tour", role: "dialog", "aria-modal": "true", "aria-label": t.tourButton });
+  const hole = h("div.tour-hole");
+  const bubble = h("div.tour-bubble", { tabIndex: -1 });
+  layer.append(hole, bubble);
+  document.body.append(layer);
+  let at = start;
+  const end = () => {
+    layer.remove();
+    removeEventListener("resize", place);
+    document.removeEventListener("keydown", keys, true);
+    try { localStorage.setItem("tour", "done"); } catch { /* only a convenience */ }
+  };
+  const keys = (e) => {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(); }
+    else if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); go(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); go(-1); }
+  };
+  function place() {
+    const step = steps[at];
+    const target = document.querySelector(step.at);
+    target.scrollIntoView({ block: "nearest" });
+    const r = target.getBoundingClientRect();
+    const pad = 6;
+    Object.assign(hole.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${r.width + pad * 2}px`, height: `${Math.min(r.height, innerHeight - 40) + pad * 2}px` });
+    const b = bubble.getBoundingClientRect();
+    let left, top;
+    if (step.side === "right") [left, top] = [r.right + 16, r.top];
+    else if (step.side === "left") [left, top] = [r.left - b.width - 16, r.top];
+    else [left, top] = [r.left, r.bottom + 14];
+    if (top + b.height > innerHeight - 12) top = r.top - b.height - 14;
+    bubble.style.left = `${Math.max(12, Math.min(left, innerWidth - b.width - 12))}px`;
+    bubble.style.top = `${Math.max(12, Math.min(top, innerHeight - b.height - 12))}px`;
+  }
+  function go(step) {
+    at += step;
+    if (at >= steps.length) return end();
+    at = Math.max(0, at);
+    const last = at === steps.length - 1;
+    fill(bubble,
+      h("div.tour-top", null, h("small.dim", null, t.tourStep(at + 1, steps.length)), iconButton("cross", t.close, end)),
+      h("p", null, steps[at].text),
+      h("div.actions", null,
+        at > 0 && btn(t.back, () => go(-1), ".quiet.small"),
+        btn(last ? t.tourDone : t.next, () => go(1), ".primary.small")));
+    place();
+    bubble.querySelector(".primary").focus();
+  }
+  addEventListener("resize", place);
+  document.addEventListener("keydown", keys, true);
+  go(0);
+}
+
+/** The first time a library is shown, the walk starts by itself. */
+function firstTour() {
+  let done = true;
+  try { done = localStorage.getItem("tour") === "done"; } catch { /* only a convenience */ }
+  if (!done && home.root && state.results?.rows.length && !document.querySelector("dialog, #tour")) setTimeout(() => tour(), 600);
+  return done;
 }
 
 const welcome = () => h("div.center", null, h("h1", null, t.welcome), h("p", null, t.welcomeText), btn(t.chooseFolder, chooseFolder, ".primary.big"));

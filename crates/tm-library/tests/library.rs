@@ -235,7 +235,25 @@ fn files_that_belong_together() {
     let copy = &copies.entry(&id(&copies, "New/a.txt")).unwrap().now;
     assert_eq!((copy.level, copy.origin), (Some(B1), Origin::Copy));
     let past = library.entry(&id(&library, "T/Past simple test A2.txt")).unwrap();
-    assert_eq!(r.similar(&library, past, 5)[0].path, "T/Past simple board game A2.txt");
+    let similar = r.similar(&library, past, 5);
+    assert_eq!(similar.iter().map(|s| s.entry.path.as_str()).collect::<Vec<_>>(), ["T/Past simple board game A2.txt"]);
+    assert!(similar[0].same_level && similar[0].topics.len() == 1);
+}
+
+/// Only what is clearly about the same thing: one shared topic is not enough at another level.
+#[test]
+fn similar_only_when_sure() {
+    let (_dir, library) = library(&[
+        ("Past simple test A2.txt", ""),
+        ("Past simple game A2.txt", ""),
+        ("Past simple quiz B1.txt", ""),
+        ("Past simple essay C1.txt", ""),
+        ("Food game A2.txt", ""),
+    ]);
+    let r = Relations::build(&library);
+    let test = library.entry(&id(&library, "Past simple test A2.txt")).unwrap();
+    let found: Vec<&str> = r.similar(&library, test, 5).iter().map(|s| s.entry.path.as_str()).collect();
+    assert_eq!(found, ["Past simple game A2.txt"]);
 }
 
 #[test]
