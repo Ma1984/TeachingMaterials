@@ -113,8 +113,11 @@ try {
   await type("");
 
   await click("nav button:nth-child(2)");
-  expect("the check page asks about the quiz without a level", (await run(`return document.querySelector("#cover h2")?.textContent`)) === "Christmas quiz");
+  expect("the check page lists the quiz without a level", (await run(`return [...document.querySelectorAll("#cover .check-row .name")].map((e) => e.textContent).join()`)) === "Christmas quiz");
   await shot("4-check");
+  await click('#cover .check-row .levels-row button.A2');
+  expect("one click saves the level", (await run(`return document.querySelector("#cover .check-row.done .ok")?.textContent`)) === "Saved");
+  expect("nothing is left to check", (await run(`return document.querySelector("nav button:nth-child(2) .count")`)) === null);
   await click("nav button:nth-child(1)");
 
   await click(".brand .icon:last-child");

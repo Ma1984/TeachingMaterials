@@ -18,7 +18,7 @@ let home; // overview(): counts, settings, basket
 const state = {
   page: "search", query: "", filters: noFilters(), limit: PAGE, unfolded: new Set(), savedOpen: false,
   results: null, picked: null, detail: null, editing: false,
-  skipped: [], choice: null, wholeFolder: false, cart: false, progress: null, percent: null, away: false,
+  check: null, cart: false, progress: null, percent: null, away: false,
 };
 
 function noFilters() {
@@ -125,7 +125,7 @@ async function refresh() {
   home = await call("overview");
   useLanguage();
   if (!home.root) return draw();
-  if (state.page === "review") await nextReview(true);
+  if (state.page === "review") await loadCheck();
   else await runSearch();
 }
 
@@ -176,8 +176,8 @@ const saveSettings = async (patch) => { await call("change_settings", { patch })
 async function go(page) {
   state.page = page;
   if (page === "review") {
-    state.skipped = [];
-    await nextReview();
+    await loadCheck(true);
+    $("cover").querySelector(".page")?.scrollTo(0, 0);
   } else {
     draw();
     if (page === "search") $("query")?.focus();
@@ -532,55 +532,69 @@ function drawFoot() {
 
 /* ---------- check the doubtful levels ---------- */
 
-async function nextReview(keep = false) {
+// The page lists every doubtful material at once; a click on a level saves it. What was set during this visit stays in
+// the list (so a wrong click can be corrected) until the page is opened again.
+async function loadCheck(fresh = false) {
   const queue = (await call("review_queue")) ?? [];
-  const waiting = queue.filter((id) => !state.skipped.includes(id));
-  const stay = keep && waiting.includes(state.picked);
-  if (!stay) {
-    state.picked = waiting[0] ?? queue[0] ?? null;
-    if (!waiting.length) state.skipped = [];
-    state.choice = undefined;
-    state.wholeFolder = false;
-  }
-  await loadDetail();
-  // The app's guess is offered first; in a conflict, what the name says.
-  if (state.choice === undefined) state.choice = state.detail?.level?.[0] ?? null;
+  if (fresh || !state.check) state.check = { ids: [], guess: new Map(), done: new Map(), at: null };
+  const c = state.check;
+  c.ids = [...c.ids, ...queue.filter((id) => !c.ids.includes(id))];
+  const rows = (await call("rows", { ids: c.ids })) ?? [];
+  c.rows = rows;
+  c.ids = rows.map((r) => r.id);
+  for (const r of rows) if (!c.guess.has(r.id)) c.guess.set(r.id, r.level);
+  if (!c.ids.includes(c.at)) c.at = rows.find((r) => !c.done.has(r.id))?.id ?? null;
   draw();
 }
 
-async function confirmReview() {
-  const d = state.detail;
-  if (!d || !state.choice) return;
+async function setCheckLevel(id, level) {
+  const c = state.check;
+  const guess = c.guess.get(id);
   // Agreeing with a range keeps the range.
-  const max = state.choice === d.level?.[0] ? (d.level[1] ?? null) : null;
-  if (state.wholeFolder) await call("set_folder_level", { folder: d.folder, level: state.choice });
-  else await call("edit", { id: d.id, patch: { level: { level: state.choice, max } } });
+  const max = level === guess?.[0] ? (guess[1] ?? null) : null;
+  c.done.set(id, level);
+  const next = c.ids.slice(c.ids.indexOf(id) + 1).find((x) => !c.done.has(x));
+  if (next) c.at = next;
+  await call("edit", { id, patch: { level: { level, max } } });
   home = await call("overview");
-  await nextReview();
+  draw();
+  document.querySelector(`.check-row[data-id="${c.at}"]`)?.scrollIntoView({ block: "nearest" });
 }
 
-function skipReview() {
-  state.skipped.push(state.picked);
-  nextReview();
+function moveCheck(step) {
+  const c = state.check;
+  const next = c?.ids[c.ids.indexOf(c.at) + step];
+  if (!next) return;
+  c.at = next;
+  draw();
+  document.querySelector(`.check-row[data-id="${next}"]`)?.scrollIntoView({ block: "nearest" });
+}
+
+function checkRow(r) {
+  const c = state.check;
+  const guess = c.guess.get(r.id);
+  const done = c.done.get(r.id);
+  return h("div.check-row" + (done ? ".done" : ""), { "data-id": r.id, "aria-current": String(r.id === c.at), onclick: () => { c.at = r.id; draw(); } },
+    h("div.what", null,
+      h("div.name", { title: r.name }, r.name),
+      h("div.meta", { title: r.folder }, [describe(r), r.folder].filter(Boolean).join(" · "))),
+    h("div.levels-row", { role: "group", "aria-label": `${t.level}: ${r.name}` }, LEVELS.map((l) => {
+      const suggested = !done && guess && l >= guess[0] && l <= (guess[1] ?? guess[0]);
+      return h(`button.level.${l}${suggested ? ".suggested" : ""}`, { type: "button", "aria-pressed": String(done === l), title: suggested ? t.suggested : null, onclick: (e) => { e.stopPropagation(); setCheckLevel(r.id, l); } }, l);
+    })),
+    h("div.state", null, done ? h("span.ok", null, icon("check"), t.saved) : guess ? h("small.dim", null, t.guessIs(format(guess))) : h("small.dim", null, t.noGuess)),
+    iconButton("open", t.open, (e) => { e.stopPropagation(); call("open", { id: r.id }); }));
 }
 
 function reviewPage() {
-  const d = state.detail;
-  if (!d) return h("div.center", null, h("h1", null, t.reviewDone), h("p", null, t.reviewDoneText), btn(t.search, () => go("search"), ".primary.big"));
-  const guess = d.level?.[0];
-  const label = !state.choice ? t.choose : state.choice === guess ? t.agree(format(d.level)) : t.correct(state.choice);
+  const c = state.check;
+  const rows = c?.rows ?? [];
+  if (!rows.length) return h("div.center", null, h("h1", null, t.reviewDone), h("p", null, t.reviewDoneText), btn(t.search, () => go("search"), ".primary.big"));
   return h("div.page", null,
-    h("header", null, h("h1", null, t.reviewTitle), h("p", null, t.remaining(home.review))),
+    h("header", null, h("h1", null, t.reviewTitle), h("p", null, home.review ? t.remaining(home.review) : t.allDone)),
     h("p.dim", null, t.reviewText),
-    h("div.check-page", null,
-      h("section.card", null,
-        h("div.row", null, badge(d.level), h("div", { style: "flex:1;min-width:0" }, h("h2", null, d.name), h("small.dim.text", null, d.path)), btn(t.open, () => call("open", { id: d.id }), ".small")),
-        h("h2", null, d.level ? `${t.level} ${format(d.level)}` : t.noLevel), h("small.dim", null, reason(d)),
-        scale(state.choice && [state.choice, state.choice === guess ? d.level[1] : null], (l) => { state.choice = l; draw(); }),
-        h("small.dim", null, [...d.types.map((x) => names.types.get(x)), ...d.topics.map((x) => names.topics.get(x))].join(", ")),
-        d.inFolder > 1 && state.choice && h("label.check", null, h("input", { type: "checkbox", checked: state.wholeFolder, onchange: (e) => (state.wholeFolder = e.target.checked) }), h("span", null, t.folderLevel(state.choice, d.folder, d.inFolder))),
-        h("div.row", null, btn(label, confirmReview, ".primary.big", { disabled: !state.choice }), btn(t.skip, skipReview, ".big")),
-        h("small.dim", null, t.keys))));
+    h("div.check-list", { role: "list" }, rows.map(checkRow)),
+    h("small.dim", null, t.keys));
 }
 
 /* ---------- settings, keys, first start ---------- */
@@ -716,12 +730,16 @@ document.addEventListener("keydown", (e) => {
   if (state.page === "search" && !typing(e) && e.key === "Enter" && state.picked && !e.target.matches("button, input")) return call("open", { id: state.picked });
   if (state.page === "search" && !typing(e) && e.key === "+" && state.picked) return toggleBasket(state.picked);
   if (state.page === "review" && !typing(e) && !e.ctrlKey && !e.altKey) {
+    const at = state.check?.at;
     const n = Number(e.key);
-    if (n >= 1 && n <= 6) { state.choice = LEVELS[n - 1]; return draw(); }
-    // On a button or a check box these keys do what the user sees.
+    if (at && n >= 1 && n <= 6) return setCheckLevel(at, LEVELS[n - 1]);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); return moveCheck(e.key === "ArrowDown" ? 1 : -1); }
+    // On a button these keys do what the user sees.
     if (e.target.matches("button, input")) return;
-    if (e.key === "Enter") return confirmReview();
-    if (e.key === " ") { e.preventDefault(); return skipReview(); }
+    const guess = at && state.check.guess.get(at);
+    if (e.key === "Enter" && guess) return setCheckLevel(at, guess[0]);
+    if (e.key === " " && at) { e.preventDefault(); return moveCheck(1); }
+    if (e.key.toLowerCase() === "o" && at) return call("open", { id: at });
   }
 });
 
